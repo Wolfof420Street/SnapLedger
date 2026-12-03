@@ -34,8 +34,8 @@ jobs:
       - name: Run Detekt
         run: ./gradlew detekt --no-daemon
 
-      - name: Run unit tests and Kover coverage report
-        run: ./gradlew :app:shared:jvmTest :server:test :app:shared:koverXmlReport --no-daemon
+      - name: Run unit tests and Kover verification
+        run: ./gradlew :core:jvmTest :sync-host:test :app:shared:jvmTest :server:test :core:koverVerify :sync-host:koverVerify :app:shared:koverVerify :app:shared:koverXmlReport --no-daemon
 
       - name: Build Desktop and Android Debug
         run: ./gradlew :app:desktopApp:compileKotlin :app:androidApp:assembleDebug --no-daemon

@@ -53,7 +53,13 @@ class LanHostControllerTest {
             val updated = assertIs<LanServerState.Running>(controller.state.value)
             assertNotEquals(firstToken, updated.payload.sessionToken)
 
-            // When: stop
+            // When: stop then restart
+            controller.stop()
+            assertIs<LanServerState.Stopped>(controller.state.value)
+
+            controller.start(port = 0)
+            val restarted = assertIs<LanServerState.Running>(controller.state.value)
+            assertTrue(restarted.payload.port > 0)
             controller.stop()
             assertIs<LanServerState.Stopped>(controller.state.value)
         }

@@ -43,6 +43,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(libs.kotlinx.coroutinesCore)
+            implementation(libs.kotlinx.datetime)
             implementation(libs.kotlinx.serializationJson)
         }
         commonTest.dependencies {
@@ -54,11 +55,6 @@ kotlin {
 
 kover {
     reports {
-        filters {
-            excludes {
-                classes("com.wolf.snapledger.GreetingUtilKt")
-            }
-        }
         verify {
             rule {
                 minBound(85)
