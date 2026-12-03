@@ -7,11 +7,12 @@ This repository follows the `openMF/kmp-project-template` governance model, offi
 - **Contest:** KotlinConf Student Coding Competition (deadline Dec 7, 2026, 23:59 CET). Judging weights: **40% creativity**, **40% KMP usage & shared Kotlin code percentage**, **20% alignment with `kotlinlang.org` coding conventions**.
 - **Code Sharing Priority:** Put everything possible in `commonMain`; keep platform source sets (`androidMain`, `jvmMain`, `iosMain`, `:app:androidApp`, `:app:desktopApp`) thin. Never use JVM/Android-only APIs in `commonMain`.
 - **Module Map:**
-  - `:app:shared` — KMP shared UI and presentation (`android`, `jvm`, `ios`). Compose Multiplatform resources live in `app/shared/src/commonMain/composeResources/`. Design system lives in `app/shared/src/commonMain/kotlin/com/wolf/snapledger/designsystem/`.
+  - `:app:shared` — KMP shared UI and presentation (`android`, `jvm`, `ios`). Compose Multiplatform resources live in `app/shared/src/commonMain/composeResources/`. Design system lives in `app/shared/src/commonMain/kotlin/com/wolf/snapledger/designsystem/`. Features follow `feature/<name>/` (ViewModels and state) + `feature/<name>/ui/` (pure composables, excluded from Kover). App-scoped `SyncCoordinator` in `data/sync/` manages single-flight coalesced syncs and WebSocket event listening independently of any screen.
   - `:app:androidApp` — Thin Android application shell.
   - `:app:desktopApp` — Thin Desktop JVM application shell.
   - `:core` — Shared domain models, utilities, and multiplatform business logic.
-  - `:server` — Ktor backend server.
+  - `:sync-host` — Engine-agnostic Ktor LAN sync host, auth limiter, and `LanHostController`.
+  - `:server` — Standalone Ktor backend server.
 
 ## 1. Architecture & Dependency Rules
 
