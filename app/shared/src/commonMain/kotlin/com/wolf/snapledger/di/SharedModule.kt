@@ -21,21 +21,35 @@
  */
 package com.wolf.snapledger.di
 
+import com.wolf.snapledger.data.ai.FailoverReceiptExtractor
+import com.wolf.snapledger.data.ai.GeminiReceiptProvider
+import com.wolf.snapledger.data.ai.OpenAiCompatibleReceiptProvider
+import com.wolf.snapledger.data.ai.ProviderCooldownTracker
+import com.wolf.snapledger.data.ai.SqlDelightAiConfigStore
 import com.wolf.snapledger.data.database.DatabaseDriverFactory
 import com.wolf.snapledger.data.database.SnapLedgerDatabase
 import com.wolf.snapledger.data.repository.SqlDelightLedgerRepository
 import com.wolf.snapledger.data.sync.KtorLanSyncClient
 import com.wolf.snapledger.data.sync.SqlDelightPairingConfigStore
+import com.wolf.snapledger.data.sync.SyncCoordinator
 import com.wolf.snapledger.data.sync.createSnapLedgerHttpClient
+import com.wolf.snapledger.domain.ai.AiConfigStore
+import com.wolf.snapledger.domain.ai.ReceiptExtractor
 import com.wolf.snapledger.domain.parser.ReceiptTextParser
 import com.wolf.snapledger.domain.repository.LedgerRepository
 import com.wolf.snapledger.domain.sync.PairingConfigStore
 import com.wolf.snapledger.domain.sync.SyncClient
 import com.wolf.snapledger.domain.util.DefaultIdGenerator
 import com.wolf.snapledger.domain.util.IdGenerator
+import com.wolf.snapledger.feature.capture.AiSettingsViewModel
+import com.wolf.snapledger.feature.capture.CaptureViewModel
+import com.wolf.snapledger.feature.export.ExportViewModel
+import com.wolf.snapledger.feature.ledger.LedgerViewModel
+import com.wolf.snapledger.feature.sync.SyncViewModel
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineDispatcher
 import org.koin.core.module.Module
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import org.koin.dsl.onClose
 import kotlin.time.Clock
@@ -73,6 +87,70 @@ val sharedModule: Module =
                 httpClient = get(),
                 repository = get(),
             )
+        }
+        single<AiConfigStore> {
+            SqlDelightAiConfigStore(
+                database = get(),
+                ioDispatcher = get(),
+            )
+        }
+        single { ProviderCooldownTracker(clock = get()) }
+        single<ReceiptExtractor> {
+            val httpClient: HttpClient = get()
+            FailoverReceiptExtractor(
+                offlineParser = get(),
+                aiConfigStore = get(),
+                cooldownTracker = get(),
+                geminiProvider = GeminiReceiptProvider(httpClient),
+                openAiProvider = OpenAiCompatibleReceiptProvider(httpClient),
+            )
+        }
+        single {
+            SyncCoordinator(
+                pairingConfigStore = get(),
+                syncClient = get(),
+                lanHubGateway = get(),
+                clock = get(),
+                dispatcher = get(),
+            )
+        }
+        viewModel {
+            LedgerViewModel(
+                repository = get(),
+                lanHubGateway = get(),
+                syncCoordinator = get(),
+                idGenerator = get(),
+                clock = get(),
+            )
+        }
+        viewModel {
+            CaptureViewModel(
+                repository = get(),
+                receiptExtractor = get(),
+                lanHubGateway = get(),
+                syncCoordinator = get(),
+                idGenerator = get(),
+                clock = get(),
+            )
+        }
+        viewModel {
+            AiSettingsViewModel(
+                aiConfigStore = get(),
+                idGenerator = get(),
+            )
+        }
+        viewModel {
+            SyncViewModel(
+                lanHubGateway = get(),
+                syncCoordinator = get(),
+                pairingConfigStore = get(),
+                syncClient = get(),
+                idGenerator = get(),
+                clock = get(),
+            )
+        }
+        viewModel {
+            ExportViewModel(repository = get())
         }
     }
 
