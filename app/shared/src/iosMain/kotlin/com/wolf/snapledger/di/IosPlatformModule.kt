@@ -23,16 +23,19 @@ package com.wolf.snapledger.di
 
 import com.wolf.snapledger.data.database.DatabaseDriverFactory
 import com.wolf.snapledger.data.database.IosDatabaseDriverFactory
+import com.wolf.snapledger.data.sync.LanHubGateway
+import com.wolf.snapledger.data.sync.UnsupportedLanHubGateway
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
 /**
- * iOS Koin bindings for [DatabaseDriverFactory] and [Dispatchers.Default].
+ * iOS Koin bindings for [DatabaseDriverFactory], [Dispatchers.Default], and [LanHubGateway].
  */
 actual fun platformSharedModule(): Module =
     module {
         single<DatabaseDriverFactory> { IosDatabaseDriverFactory() }
         single<CoroutineDispatcher> { Dispatchers.Default }
+        single<LanHubGateway> { UnsupportedLanHubGateway() }
     }

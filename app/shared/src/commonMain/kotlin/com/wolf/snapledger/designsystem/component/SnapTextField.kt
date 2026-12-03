@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.input.VisualTransformation
 import com.wolf.snapledger.designsystem.theme.SnapTheme
 import com.wolf.snapledger.resources.Res
 import com.wolf.snapledger.resources.cd_clear_input
@@ -62,6 +63,7 @@ fun SnapTextField(
     singleLine: Boolean = true,
     leadingIcon: ImageVector? = null,
     showClearButton: Boolean = false,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
 ) {
     OutlinedTextField(
         value = value,
@@ -69,6 +71,7 @@ fun SnapTextField(
         modifier = modifier,
         enabled = enabled,
         singleLine = singleLine,
+        visualTransformation = visualTransformation,
         shape = SnapTheme.shapes.small,
         label = { Text(text = label) },
         placeholder = placeholder?.let { hint -> { Text(text = hint) } },

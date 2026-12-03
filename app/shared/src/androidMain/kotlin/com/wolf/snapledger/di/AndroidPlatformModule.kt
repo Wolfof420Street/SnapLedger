@@ -23,6 +23,8 @@ package com.wolf.snapledger.di
 
 import com.wolf.snapledger.data.database.AndroidDatabaseDriverFactory
 import com.wolf.snapledger.data.database.DatabaseDriverFactory
+import com.wolf.snapledger.data.sync.LanHubGateway
+import com.wolf.snapledger.data.sync.UnsupportedLanHubGateway
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import org.koin.android.ext.koin.androidContext
@@ -30,10 +32,11 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 
 /**
- * Android Koin bindings for [DatabaseDriverFactory] and [Dispatchers.IO].
+ * Android Koin bindings for [DatabaseDriverFactory], [Dispatchers.IO], and [LanHubGateway].
  */
 actual fun platformSharedModule(): Module =
     module {
         single<DatabaseDriverFactory> { AndroidDatabaseDriverFactory(androidContext()) }
         single<CoroutineDispatcher> { Dispatchers.IO }
+        single<LanHubGateway> { UnsupportedLanHubGateway() }
     }

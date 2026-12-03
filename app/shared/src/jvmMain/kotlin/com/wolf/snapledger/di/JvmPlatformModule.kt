@@ -23,6 +23,8 @@ package com.wolf.snapledger.di
 
 import com.wolf.snapledger.data.database.DatabaseDriverFactory
 import com.wolf.snapledger.data.database.JvmDatabaseDriverFactory
+import com.wolf.snapledger.data.sync.JvmLanHubGateway
+import com.wolf.snapledger.data.sync.LanHubGateway
 import com.wolf.snapledger.sync.host.LanHostController
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -30,11 +32,13 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 
 /**
- * Desktop JVM Koin bindings for [DatabaseDriverFactory], [Dispatchers.IO], and [LanHostController].
+ * Desktop JVM Koin bindings for [DatabaseDriverFactory], [Dispatchers.IO], [LanHostController],
+ * and [LanHubGateway].
  */
 actual fun platformSharedModule(): Module =
     module {
         single<DatabaseDriverFactory> { JvmDatabaseDriverFactory() }
         single<CoroutineDispatcher> { Dispatchers.IO }
         single { LanHostController(repository = get()) }
+        single<LanHubGateway> { JvmLanHubGateway(controller = get()) }
     }

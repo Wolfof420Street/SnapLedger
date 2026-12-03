@@ -21,23 +21,45 @@
  */
 package com.wolf.snapledger
 
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
+import com.wolf.snapledger.data.sync.LanHubGateway
 import com.wolf.snapledger.di.snapLedgerModules
 import org.koin.core.context.startKoin
+import java.awt.Dimension
+
+private const val DEFAULT_WINDOW_WIDTH_DP = 1100
+private const val DEFAULT_WINDOW_HEIGHT_DP = 720
+private const val MIN_WINDOW_WIDTH_PX = 800
+private const val MIN_WINDOW_HEIGHT_PX = 600
 
 /**
  * Desktop JVM entry point for the SnapLedger application.
  */
 fun main() {
-    startKoin {
-        modules(snapLedgerModules())
-    }
+    val koinApp =
+        startKoin {
+            modules(snapLedgerModules())
+        }
+    val lanHubGateway = koinApp.koin.get<LanHubGateway>()
+
     application {
+        val windowState =
+            rememberWindowState(
+                width = DEFAULT_WINDOW_WIDTH_DP.dp,
+                height = DEFAULT_WINDOW_HEIGHT_DP.dp,
+            )
         Window(
-            onCloseRequest = ::exitApplication,
+            onCloseRequest = {
+                lanHubGateway.stop()
+                exitApplication()
+            },
+            state = windowState,
             title = "SnapLedger",
         ) {
+            window.minimumSize = Dimension(MIN_WINDOW_WIDTH_PX, MIN_WINDOW_HEIGHT_PX)
             App()
         }
     }

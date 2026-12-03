@@ -27,6 +27,19 @@
     <string name="action_export_csv">Export CSV</string>
     <string name="action_pair_device">Pair Device</string>
     <string name="action_loading">Loading</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_go_to_capture">Capture Receipt</string>
+    <string name="action_load_samples">Load Sample Entries</string>
+
+    <!-- Categories -->
+    <string name="category_all">All</string>
+    <string name="category_travel">Travel</string>
+    <string name="category_software">Software</string>
+    <string name="category_meals">Meals</string>
+    <string name="category_equipment">Equipment</string>
+    <string name="category_office">Office</string>
+    <string name="category_airtime_and_data">Airtime &amp; Data</string>
+    <string name="category_other">Other</string>
 
     <!-- Empty States -->
     <string name="empty_ledger_title">No entries yet</string>
@@ -40,6 +53,8 @@
     <string name="cd_clear_input">Clear input</string>
     <string name="cd_brand_logo">SnapLedger logo</string>
     <string name="cd_nav_destination">%1$s navigation</string>
+    <string name="cd_billable_icon">Billable expense</string>
+    <string name="cd_copy_action">Copy to clipboard</string>
 
     <!-- Plurals -->
     <plurals name="pending_entries_count">
@@ -47,22 +62,98 @@
         <item quantity="other">%1$d pending entries</item>
     </plurals>
 
-    <!-- Preview -->
-    <string name="preview_title">Design System</string>
-    <string name="preview_section_metrics">Metrics</string>
-    <string name="preview_section_statuses">Sync Statuses</string>
-    <string name="preview_section_buttons">Buttons</string>
-    <string name="preview_section_inputs">Inputs</string>
-    <string name="preview_section_empty">Empty State</string>
-    <string name="preview_theme_light">Light</string>
-    <string name="preview_theme_dark">Dark</string>
-    <string name="preview_sample_total_amount">KES 42,850</string>
-    <string name="preview_sample_billable_amount">KES 18,400</string>
-    <string name="preview_sample_pending_amount">KES 3,200</string>
-    <string name="preview_sample_delta">+12%</string>
-    <string name="preview_input_merchant_label">Merchant</string>
-    <string name="preview_input_merchant_placeholder">Enter merchant name</string>
-    <string name="preview_input_merchant_value">Java House</string>
-    <string name="preview_input_amount_label">Amount</string>
-    <string name="preview_input_amount_error">Enter a valid positive amount</string>
+    <!-- Ledger -->
+    <string name="ledger_search_label">Search ledger</string>
+    <string name="ledger_search_placeholder">Search merchant or notes</string>
+    <string name="ledger_billable_badge">Billable</string>
+    <string name="ledger_detail_title">Entry Details</string>
+    <string name="ledger_notes_label">Notes</string>
+    <string name="ledger_delete_confirm_title">Delete entry?</string>
+    <string name="ledger_delete_confirm_body">This entry will be marked as deleted and synced to paired devices.</string>
+
+    <!-- Capture -->
+    <string name="capture_raw_label">Receipt or SMS Text</string>
+    <string name="capture_raw_placeholder">Paste mobile money SMS or receipt text here</string>
+    <string name="capture_auto_fill">Auto-Fill from Text</string>
+    <string name="capture_scan_image">Scan Receipt Image</string>
+    <string name="capture_sample_mobile_money">Sample Mobile Money SMS</string>
+    <string name="capture_sample_usd">Sample USD Receipt</string>
+    <string name="capture_confidence_format">Parse confidence: %1$d%%</string>
+    <string name="capture_source_format">Source: %1$s</string>
+    <string name="capture_offline_source">Offline Parser</string>
+    <string name="capture_extracting">Extracting receipt fields...</string>
+    <string name="capture_amount_review_banner">Verify the extracted amount before saving.</string>
+    <string name="capture_no_vision_hint">No vision-capable provider enabled. Add a free Gemini key or local Ollama endpoint below.</string>
+    <string name="capture_merchant_label">Merchant</string>
+    <string name="capture_amount_label">Amount</string>
+    <string name="capture_currency_label">Currency</string>
+    <string name="capture_billable_label">Billable expense</string>
+    <string name="capture_notes_label">Notes</string>
+    <string name="capture_error_blank_merchant">Enter a merchant name</string>
+    <string name="capture_error_invalid_amount">Enter a valid positive amount</string>
+    <string name="capture_error_save_failed">Could not save entry locally</string>
+    <string name="capture_saved_banner">Entry saved</string>
+    <string name="extraction_error_invalid_input">Input is empty, too large, or an unsupported image format.</string>
+    <string name="extraction_error_not_a_receipt">This content does not appear to be a receipt or payment confirmation.</string>
+    <string name="extraction_error_rate_limited">Provider rate-limited. Try again shortly.</string>
+    <string name="extraction_error_provider_unavailable">No compatible AI provider is available right now.</string>
+    <string name="extraction_error_invalid_api_key">Provider rejected the configured API key.</string>
+    <string name="extraction_error_validation_failed">Could not validate extracted receipt fields.</string>
+
+    <!-- Optional AI Settings -->
+    <string name="ai_settings_title">AI &amp; OCR Providers (Optional)</string>
+    <string name="ai_settings_disclosure">Optional: receipt text or images are sent only to the provider you configure. API keys stay on this device.</string>
+    <string name="ai_preset_gemini">Gemini</string>
+    <string name="ai_preset_openrouter">OpenRouter</string>
+    <string name="ai_preset_ollama">Local Ollama</string>
+    <string name="ai_field_name">Display Name</string>
+    <string name="ai_field_endpoint">Endpoint URL</string>
+    <string name="ai_field_model">Model Name</string>
+    <string name="ai_field_api_key">API Key (optional for local)</string>
+    <string name="ai_field_supports_images">Supports images</string>
+    <string name="ai_action_add_provider">Add Provider</string>
+    <string name="ai_error_invalid_endpoint">Use https:// or a local/LAN http:// address only.</string>
+    <string name="ai_error_missing_fields">Enter a display name, endpoint URL, and model name.</string>
+    <string name="ai_key_masked_format">Key: ****%1$s</string>
+    <string name="ai_no_key_label">No API key</string>
+
+    <!-- Sync -->
+    <string name="sync_hub_title">Desktop LAN Hub</string>
+    <string name="sync_hub_ip_port">Address: %1$s:%2$d</string>
+    <string name="sync_hub_token_label">Pairing Token: %1$s</string>
+    <string name="sync_hub_copy_code">Copy Pairing Code</string>
+    <string name="sync_hub_code_copied">Pairing code copied</string>
+    <string name="sync_hub_start">Start Hub</string>
+    <string name="sync_hub_stop">Stop Hub</string>
+    <string name="sync_hub_regenerate">Regenerate Token</string>
+    <string name="sync_hub_simulate_demo">Simulate phone sync (demo)</string>
+    <string name="sync_hub_demo_success">Demo phone entry synced to hub</string>
+    <string name="sync_spoke_title">Pair with Desktop Hub</string>
+    <string name="sync_paste_code_label">Pairing Code</string>
+    <string name="sync_paste_code_placeholder">snapledger://pair?...</string>
+    <string name="sync_host_label">Host IP</string>
+    <string name="sync_port_label">Port</string>
+    <string name="sync_token_label">Session Token</string>
+    <string name="sync_desktop_name_label">Desktop Name</string>
+    <string name="sync_emulator_hint">Tip: Use host 10.0.2.2 when testing from the Android emulator.</string>
+    <string name="sync_test_connection">Test Connection</string>
+    <string name="sync_save_and_sync">Save and Sync Now</string>
+    <string name="sync_clear_pairing">Clear Pairing</string>
+    <string name="sync_test_success_format">Connected to %1$s (%2$d entries)</string>
+    <string name="sync_last_report_format">Last sync: pushed %1$d, pulled %2$d, applied %3$d</string>
+    <string name="sync_error_unauthorized">Pairing token was rejected by the host.</string>
+    <string name="sync_error_locked_out">Too many failed attempts. Wait 60 seconds and retry.</string>
+    <string name="sync_error_unreachable">Sync host is unreachable on the local network.</string>
+    <string name="sync_error_incompatible">Host protocol version is incompatible with this app.</string>
+    <string name="sync_error_server">Sync host returned an unexpected server error.</string>
+    <string name="sync_error_invalid_code">Invalid pairing code or missing host/token.</string>
+    <string name="sync_error_invalid_port">Enter a valid port between 1 and 65535.</string>
+
+    <!-- Export -->
+    <string name="export_summary_title">CSV Export Summary</string>
+    <string name="export_entry_count_format">Active entries (%1$s): %2$d</string>
+    <string name="export_total_format">Primary total: %1$s</string>
+    <string name="export_preview_title">CSV Preview</string>
+    <string name="export_copy_csv">Copy CSV</string>
+    <string name="export_copied_feedback">CSV copied to clipboard</string>
 </resources>

@@ -74,8 +74,12 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
+            implementation(libs.filekit.dialogsCompose)
             implementation(libs.koin.core)
+            implementation(libs.koin.compose)
+            implementation(libs.koin.composeViewmodel)
             implementation(libs.kotlinx.coroutinesCore)
+            implementation(libs.kotlinx.datetime)
             implementation(libs.ktor.clientCore)
             implementation(libs.ktor.clientContentNegotiation)
             implementation(libs.ktor.clientWebsockets)
@@ -127,15 +131,11 @@ kover {
                 classes(
                     "com.wolf.snapledger.data.database.*",
                     "com.wolf.snapledger.designsystem.*",
-                    "com.wolf.snapledger.preview.*",
+                    "com.wolf.snapledger.feature.*.ui.*",
                     "com.wolf.snapledger.di.*",
                     "com.wolf.snapledger.resources.*",
                     "com.wolf.snapledger.AppKt*",
                     "com.wolf.snapledger.ComposableSingletons*",
-                    "com.wolf.snapledger.Greeting*",
-                    "com.wolf.snapledger.Platform*",
-                    "com.wolf.snapledger.AndroidPlatform*",
-                    "com.wolf.snapledger.JVMPlatform*",
                 )
             }
         }

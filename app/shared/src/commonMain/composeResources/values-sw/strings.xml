@@ -3,7 +3,7 @@
 
     <!-- Navigation -->
     <string name="nav_ledger">Leja</string>
-    <string name="nav_capture">Piga Picha</string>
+    <string name="nav_capture">Rekodi</string>
     <string name="nav_sync">Sawazisha</string>
     <string name="nav_export">Hamisha</string>
 
@@ -27,6 +27,19 @@
     <string name="action_export_csv">Hamisha CSV</string>
     <string name="action_pair_device">Unganisha Kifaa</string>
     <string name="action_loading">Inapakia</string>
+    <string name="action_delete">Futa</string>
+    <string name="action_go_to_capture">Rekodi</string>
+    <string name="action_load_samples">Pakia Mifano</string>
+
+    <!-- Categories -->
+    <string name="category_all">Zote</string>
+    <string name="category_travel">Usafiri</string>
+    <string name="category_software">Programu</string>
+    <string name="category_meals">Chakula</string>
+    <string name="category_equipment">Vifaa</string>
+    <string name="category_office">Ofisi</string>
+    <string name="category_airtime_and_data">Muda wa Maongezi na Data</string>
+    <string name="category_other">Nyingine</string>
 
     <!-- Empty States -->
     <string name="empty_ledger_title">Hakuna rekodi bado</string>
@@ -40,6 +53,8 @@
     <string name="cd_clear_input">Futa maandishi</string>
     <string name="cd_brand_logo">Nembo ya SnapLedger</string>
     <string name="cd_nav_destination">Urambazaji wa %1$s</string>
+    <string name="cd_billable_icon">Gharama inayotozwa</string>
+    <string name="cd_copy_action">Nakili kwenye ubao wa kunakili</string>
 
     <!-- Plurals -->
     <plurals name="pending_entries_count">
@@ -47,22 +62,98 @@
         <item quantity="other">Rekodi %1$d zinasubiri</item>
     </plurals>
 
-    <!-- Preview -->
-    <string name="preview_title">Mfumo wa Muundo</string>
-    <string name="preview_section_metrics">Vipimo</string>
-    <string name="preview_section_statuses">Hali za Usawazishaji</string>
-    <string name="preview_section_buttons">Vitufe</string>
-    <string name="preview_section_inputs">Sehemu za Kuingiza</string>
-    <string name="preview_section_empty">Hali Tupu</string>
-    <string name="preview_theme_light">Mwanga</string>
-    <string name="preview_theme_dark">Giza</string>
-    <string name="preview_sample_total_amount">KES 42,850</string>
-    <string name="preview_sample_billable_amount">KES 18,400</string>
-    <string name="preview_sample_pending_amount">KES 3,200</string>
-    <string name="preview_sample_delta">+12%</string>
-    <string name="preview_input_merchant_label">Mfanyabiashara</string>
-    <string name="preview_input_merchant_placeholder">Weka jina la mfanyabiashara</string>
-    <string name="preview_input_merchant_value">Java House</string>
-    <string name="preview_input_amount_label">Kiasi</string>
-    <string name="preview_input_amount_error">Weka kiasi halali chanya</string>
+    <!-- Ledger -->
+    <string name="ledger_search_label">Tafuta leja</string>
+    <string name="ledger_search_placeholder">Tafuta mfanyabiashara au maelezo</string>
+    <string name="ledger_billable_badge">Inayotozwa</string>
+    <string name="ledger_detail_title">Maelezo ya Rekodi</string>
+    <string name="ledger_notes_label">Maelezo</string>
+    <string name="ledger_delete_confirm_title">Futa rekodi?</string>
+    <string name="ledger_delete_confirm_body">Rekodi hii itawekwa alama kuwa imefutwa na kusawazishwa kwa vifaa vilivyounganishwa.</string>
+
+    <!-- Capture -->
+    <string name="capture_raw_label">Maandishi ya Risiti au SMS</string>
+    <string name="capture_raw_placeholder">Bandika SMS ya pesa ya simu au maandishi ya risiti hapa</string>
+    <string name="capture_auto_fill">Jaza Kiotomatiki</string>
+    <string name="capture_scan_image">Changanua Picha ya Risiti</string>
+    <string name="capture_sample_mobile_money">Mfano wa SMS ya Pesa ya Simu</string>
+    <string name="capture_sample_usd">Mfano wa Risiti ya USD</string>
+    <string name="capture_confidence_format">Uhakika wa usomaji: %1$d%%</string>
+    <string name="capture_source_format">Chanzo: %1$s</string>
+    <string name="capture_offline_source">Kichanganuzi cha Nje ya Mtandao</string>
+    <string name="capture_extracting">Inachanganua risiti...</string>
+    <string name="capture_amount_review_banner">Hakikisha kiasi kilichochanganuliwa kabla ya kuhifadhi.</string>
+    <string name="capture_no_vision_hint">Hakuna mtoa huduma wa picha aliyewezeshwa. Ongeza ufunguo wa Gemini au Ollama ya karibu hapa chini.</string>
+    <string name="capture_merchant_label">Mfanyabiashara</string>
+    <string name="capture_amount_label">Kiasi</string>
+    <string name="capture_currency_label">Sarafu</string>
+    <string name="capture_billable_label">Gharama inayotozwa</string>
+    <string name="capture_notes_label">Maelezo</string>
+    <string name="capture_error_blank_merchant">Weka jina la mfanyabiashara</string>
+    <string name="capture_error_invalid_amount">Weka kiasi halali chanya</string>
+    <string name="capture_error_save_failed">Imeshindwa kuhifadhi rekodi</string>
+    <string name="capture_saved_banner">Rekodi imehifadhiwa</string>
+    <string name="extraction_error_invalid_input">Maandishi ni tupu, makubwa mno, au umbizo la picha halikubaliwi.</string>
+    <string name="extraction_error_not_a_receipt">Maudhui haya hayaonekani kuwa risiti au uthibitisho wa malipo.</string>
+    <string name="extraction_error_rate_limited">Mtoa huduma amezuia maombi kwa muda. Jaribu tena baadaye.</string>
+    <string name="extraction_error_provider_unavailable">Hakuna mtoa huduma wa AI anayepatikana kwa sasa.</string>
+    <string name="extraction_error_invalid_api_key">Mtoa huduma amekataa ufunguo wa API uliowekwa.</string>
+    <string name="extraction_error_validation_failed">Imeshindwa kuthibitisha taarifa za risiti.</string>
+
+    <!-- Optional AI Settings -->
+    <string name="ai_settings_title">Watoa Huduma wa AI na OCR (Hiari)</string>
+    <string name="ai_settings_disclosure">Hiari: maandishi au picha za risiti hutumwa kwa mtoa huduma uliyemchagua pekee. Funguo za API hubaki kwenye kifaa hiki.</string>
+    <string name="ai_preset_gemini">Gemini</string>
+    <string name="ai_preset_openrouter">OpenRouter</string>
+    <string name="ai_preset_ollama">Ollama ya Karibu</string>
+    <string name="ai_field_name">Jina la Mtoa Huduma</string>
+    <string name="ai_field_endpoint">Anwani ya Endpoint</string>
+    <string name="ai_field_model">Jina la Modeli</string>
+    <string name="ai_field_api_key">Ufunguo wa API (si lazima kwa karibu)</string>
+    <string name="ai_field_supports_images">Inasaidia picha</string>
+    <string name="ai_action_add_provider">Ongeza Mtoa Huduma</string>
+    <string name="ai_error_invalid_endpoint">Tumia https:// au http:// ya mtandao wa karibu pekee.</string>
+    <string name="ai_error_missing_fields">Weka jina, anwani ya endpoint, na jina la modeli.</string>
+    <string name="ai_key_masked_format">Ufunguo: ****%1$s</string>
+    <string name="ai_no_key_label">Hakuna ufunguo wa API</string>
+
+    <!-- Sync -->
+    <string name="sync_hub_title">Kituo cha LAN cha Kompyuta</string>
+    <string name="sync_hub_ip_port">Anwani: %1$s:%2$d</string>
+    <string name="sync_hub_token_label">Tokeni ya Kuunganisha: %1$s</string>
+    <string name="sync_hub_copy_code">Nakili Msimbo</string>
+    <string name="sync_hub_code_copied">Msimbo umenakiliwa</string>
+    <string name="sync_hub_start">Anzisha Kituo</string>
+    <string name="sync_hub_stop">Simamisha Kituo</string>
+    <string name="sync_hub_regenerate">Tengeneza Tokeni Mpya</string>
+    <string name="sync_hub_simulate_demo">Iga usawazishaji wa simu (onyesho)</string>
+    <string name="sync_hub_demo_success">Rekodi ya onyesho imesawazishwa</string>
+    <string name="sync_spoke_title">Unganisha na Kompyuta</string>
+    <string name="sync_paste_code_label">Msimbo wa Kuunganisha</string>
+    <string name="sync_paste_code_placeholder">snapledger://pair?...</string>
+    <string name="sync_host_label">IP ya Kituo</string>
+    <string name="sync_port_label">Mlango</string>
+    <string name="sync_token_label">Tokeni ya Kipindi</string>
+    <string name="sync_desktop_name_label">Jina la Kompyuta</string>
+    <string name="sync_emulator_hint">Kidokezo: Tumia 10.0.2.2 unapojaribu kutoka kiigaji cha Android.</string>
+    <string name="sync_test_connection">Jaribu Muunganisho</string>
+    <string name="sync_save_and_sync">Hifadhi na Usawazishe</string>
+    <string name="sync_clear_pairing">Ondoa Muunganisho</string>
+    <string name="sync_test_success_format">Imeunganishwa na %1$s (rekodi %2$d)</string>
+    <string name="sync_last_report_format">Usawazishaji wa mwisho: zimetumwa %1$d, zimeletwa %2$d, zimetumika %3$d</string>
+    <string name="sync_error_unauthorized">Tokeni imekataliwa na kituo.</string>
+    <string name="sync_error_locked_out">Majaribio mengi yameshindwa. Subiri sekunde 60 kisha ujaribu tena.</string>
+    <string name="sync_error_unreachable">Kituo hakipatikani kwenye mtandao wa karibu.</string>
+    <string name="sync_error_incompatible">Toleo la itifaki halilingani na programu hii.</string>
+    <string name="sync_error_server">Kituo kimerudisha hitilafu ya seva.</string>
+    <string name="sync_error_invalid_code">Msimbo wa kuunganisha si sahihi.</string>
+    <string name="sync_error_invalid_port">Weka mlango halali kati ya 1 na 65535.</string>
+
+    <!-- Export -->
+    <string name="export_summary_title">Muhtasari wa CSV</string>
+    <string name="export_entry_count_format">Rekodi hai (%1$s): %2$d</string>
+    <string name="export_total_format">Jumla kuu: %1$s</string>
+    <string name="export_preview_title">Hakikisho la CSV</string>
+    <string name="export_copy_csv">Nakili CSV</string>
+    <string name="export_copied_feedback">CSV imenakiliwa</string>
 </resources>
