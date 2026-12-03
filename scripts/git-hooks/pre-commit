@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM)
+
+if [ -z "$STAGED_FILES" ]; then
+    exit 0
+fi
+
+# Block accidental secret or keystore commits
+FORBIDDEN_PATTERN='(^|/)\.env(\..*)?$|\.(jks|keystore|p12)$|credentials.*\.json$|.*credentials\.json$'
+SECRET_FILES=$(printf '%s\n' "$STAGED_FILES" | grep -E "$FORBIDDEN_PATTERN" || true)
+if [ -n "$SECRET_FILES" ]; then
+    echo "ERROR: Refusing to commit potential secret or keystore files:"
+    printf '  %s\n' $SECRET_FILES
+    echo "Remove these files from staging (git reset HEAD <file>) and add them to .gitignore."
+    exit 1
+fi
+
+# Detect staged Kotlin, Gradle Kotlin DSL, and XML files
+KOTLIN_OR_XML_FILES=$(printf '%s\n' "$STAGED_FILES" | grep -E '\.(kt|kts|xml)$' || true)
+if [ -z "$KOTLIN_OR_XML_FILES" ]; then
+    exit 0
+fi
+
+echo "Running Spotless formatting on staged files..."
+./gradlew spotlessApply --daemon
+
+# Re-stage any staged files that Spotless reformatted
+for file in $KOTLIN_OR_XML_FILES; do
+    if [ -f "$file" ]; then
+        git add "$file"
+    fi
+done
+
+echo "Running Spotless check, Detekt, and file length check..."
+if ! ./gradlew spotlessCheck detekt checkFileLength --daemon; then
+    echo ""
+    echo "ERROR: Code quality checks failed (spotlessCheck / detekt)."
+    echo "Fix the reported violations above and try committing again."
+    exit 1
+fi

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "Running pre-push quality gate (spotlessCheck, detekt, jvmTest, server test)..."
+if ! ./gradlew spotlessCheck detekt :app:shared:jvmTest :server:test --daemon; then
+    echo ""
+    echo "ERROR: Pre-push verification failed. Fix all issues before pushing."
+    exit 1
+fi

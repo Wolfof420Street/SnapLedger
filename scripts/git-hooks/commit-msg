@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+COMMIT_MSG_FILE="$1"
+FIRST_LINE=$(head -n 1 "$COMMIT_MSG_FILE")
+
+# Allow merge commits
+if [[ "$FIRST_LINE" =~ ^Merge\  ]]; then
+    exit 0
+fi
+
+CONVENTIONAL_REGEX='^(feat|fix|refactor|test|docs|chore|ci|perf|style|build)(\([a-z0-9-]+\))?: .{3,100}$'
+if ! [[ "$FIRST_LINE" =~ $CONVENTIONAL_REGEX ]]; then
+    echo "ERROR: Commit message does not follow Conventional Commits:"
+    echo "  $FIRST_LINE"
+    echo ""
+    echo "Expected format: <type>(<optional-scope>): <description>"
+    echo "  Types: feat, fix, refactor, test, docs, chore, ci, perf, style, build"
+    echo "  Example: feat(ledger): add receipt capture use case"
+    exit 1
+fi
