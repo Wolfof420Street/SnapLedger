@@ -1,0 +1,68 @@
+<resources>
+    <string name="app_name">SnapLedger</string>
+
+    <!-- Navigation -->
+    <string name="nav_ledger">Ledger</string>
+    <string name="nav_capture">Capture</string>
+    <string name="nav_sync">Sync</string>
+    <string name="nav_export">Export</string>
+
+    <!-- Sync Statuses -->
+    <string name="sync_status_synced">Synced</string>
+    <string name="sync_status_pending">Pending Sync</string>
+    <string name="sync_status_local_only">Local Only</string>
+    <string name="sync_status_connected">Connected</string>
+    <string name="sync_status_disconnected">Disconnected</string>
+
+    <!-- Metrics -->
+    <string name="metric_total_spent">Total Spent</string>
+    <string name="metric_billable">Billable</string>
+    <string name="metric_pending_sync">Pending Sync</string>
+    <string name="metric_delta_format">%1$s vs last month</string>
+
+    <!-- Actions -->
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_export_csv">Export CSV</string>
+    <string name="action_pair_device">Pair Device</string>
+    <string name="action_loading">Loading</string>
+
+    <!-- Empty States -->
+    <string name="empty_ledger_title">No entries yet</string>
+    <string name="empty_ledger_description">Capture a receipt or add an entry to start tracking your expenses.</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_navigate_back">Navigate back</string>
+    <string name="cd_toggle_theme">Toggle color theme</string>
+    <string name="cd_sync_status_icon">Sync status: %1$s</string>
+    <string name="cd_empty_state_icon">Empty ledger illustration</string>
+    <string name="cd_clear_input">Clear input</string>
+    <string name="cd_brand_logo">SnapLedger logo</string>
+    <string name="cd_nav_destination">%1$s navigation</string>
+
+    <!-- Plurals -->
+    <plurals name="pending_entries_count">
+        <item quantity="one">%1$d pending entry</item>
+        <item quantity="other">%1$d pending entries</item>
+    </plurals>
+
+    <!-- Preview -->
+    <string name="preview_title">Design System</string>
+    <string name="preview_section_metrics">Metrics</string>
+    <string name="preview_section_statuses">Sync Statuses</string>
+    <string name="preview_section_buttons">Buttons</string>
+    <string name="preview_section_inputs">Inputs</string>
+    <string name="preview_section_empty">Empty State</string>
+    <string name="preview_theme_light">Light</string>
+    <string name="preview_theme_dark">Dark</string>
+    <string name="preview_sample_total_amount">KES 42,850</string>
+    <string name="preview_sample_billable_amount">KES 18,400</string>
+    <string name="preview_sample_pending_amount">KES 3,200</string>
+    <string name="preview_sample_delta">+12%</string>
+    <string name="preview_input_merchant_label">Merchant</string>
+    <string name="preview_input_merchant_placeholder">Enter merchant name</string>
+    <string name="preview_input_merchant_value">Java House</string>
+    <string name="preview_input_amount_label">Amount</string>
+    <string name="preview_input_amount_error">Enter a valid positive amount</string>
+</resources>

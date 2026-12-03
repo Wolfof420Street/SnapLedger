@@ -1,0 +1,68 @@
+<resources>
+    <string name="app_name">SnapLedger</string>
+
+    <!-- Navigation -->
+    <string name="nav_ledger">Leja</string>
+    <string name="nav_capture">Piga Picha</string>
+    <string name="nav_sync">Sawazisha</string>
+    <string name="nav_export">Hamisha</string>
+
+    <!-- Sync Statuses -->
+    <string name="sync_status_synced">Imesawazishwa</string>
+    <string name="sync_status_pending">Inasubiri Kusawazishwa</string>
+    <string name="sync_status_local_only">Kifaa Pekee</string>
+    <string name="sync_status_connected">Imeunganishwa</string>
+    <string name="sync_status_disconnected">Haijaunganishwa</string>
+
+    <!-- Metrics -->
+    <string name="metric_total_spent">Jumla ya Matumizi</string>
+    <string name="metric_billable">Inayotozwa</string>
+    <string name="metric_pending_sync">Inasubiri Kusawazishwa</string>
+    <string name="metric_delta_format">%1$s ikilinganishwa na mwezi uliopita</string>
+
+    <!-- Actions -->
+    <string name="action_save">Hifadhi</string>
+    <string name="action_cancel">Ghairi</string>
+    <string name="action_retry">Jaribu Tena</string>
+    <string name="action_export_csv">Hamisha CSV</string>
+    <string name="action_pair_device">Unganisha Kifaa</string>
+    <string name="action_loading">Inapakia</string>
+
+    <!-- Empty States -->
+    <string name="empty_ledger_title">Hakuna rekodi bado</string>
+    <string name="empty_ledger_description">Piga picha ya risiti au ongeza rekodi ili kuanza kufuatilia matumizi yako.</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_navigate_back">Rudi nyuma</string>
+    <string name="cd_toggle_theme">Badilisha mandhari ya rangi</string>
+    <string name="cd_sync_status_icon">Hali ya usawazishaji: %1$s</string>
+    <string name="cd_empty_state_icon">Mchoro wa leja tupu</string>
+    <string name="cd_clear_input">Futa maandishi</string>
+    <string name="cd_brand_logo">Nembo ya SnapLedger</string>
+    <string name="cd_nav_destination">Urambazaji wa %1$s</string>
+
+    <!-- Plurals -->
+    <plurals name="pending_entries_count">
+        <item quantity="one">Rekodi %1$d inasubiri</item>
+        <item quantity="other">Rekodi %1$d zinasubiri</item>
+    </plurals>
+
+    <!-- Preview -->
+    <string name="preview_title">Mfumo wa Muundo</string>
+    <string name="preview_section_metrics">Vipimo</string>
+    <string name="preview_section_statuses">Hali za Usawazishaji</string>
+    <string name="preview_section_buttons">Vitufe</string>
+    <string name="preview_section_inputs">Sehemu za Kuingiza</string>
+    <string name="preview_section_empty">Hali Tupu</string>
+    <string name="preview_theme_light">Mwanga</string>
+    <string name="preview_theme_dark">Giza</string>
+    <string name="preview_sample_total_amount">KES 42,850</string>
+    <string name="preview_sample_billable_amount">KES 18,400</string>
+    <string name="preview_sample_pending_amount">KES 3,200</string>
+    <string name="preview_sample_delta">+12%</string>
+    <string name="preview_input_merchant_label">Mfanyabiashara</string>
+    <string name="preview_input_merchant_placeholder">Weka jina la mfanyabiashara</string>
+    <string name="preview_input_merchant_value">Java House</string>
+    <string name="preview_input_amount_label">Kiasi</string>
+    <string name="preview_input_amount_error">Weka kiasi halali chanya</string>
+</resources>
