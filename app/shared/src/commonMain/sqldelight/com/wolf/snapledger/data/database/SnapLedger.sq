@@ -1,0 +1,87 @@
+CREATE TABLE ledger_entry (
+    id TEXT NOT NULL PRIMARY KEY,
+    merchant TEXT NOT NULL,
+    amount_cents INTEGER NOT NULL,
+    currency TEXT NOT NULL,
+    category TEXT NOT NULL,
+    transaction_date_epoch_ms INTEGER NOT NULL,
+    notes TEXT NOT NULL DEFAULT '',
+    receipt_file_name TEXT,
+    is_billable INTEGER NOT NULL DEFAULT 0,
+    is_deleted INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'LOCAL_ONLY',
+    updated_at_epoch_ms INTEGER NOT NULL
+);
+
+CREATE INDEX idx_ledger_entry_date ON ledger_entry(transaction_date_epoch_ms DESC);
+
+CREATE INDEX idx_ledger_entry_sync_status ON ledger_entry(sync_status);
+
+selectAll:
+SELECT *
+FROM ledger_entry
+WHERE is_deleted = 0
+ORDER BY transaction_date_epoch_ms DESC, id ASC;
+
+selectById:
+SELECT *
+FROM ledger_entry
+WHERE id = ?;
+
+selectByCategory:
+SELECT *
+FROM ledger_entry
+WHERE is_deleted = 0 AND category = ?
+ORDER BY transaction_date_epoch_ms DESC, id ASC;
+
+selectPendingSync:
+SELECT *
+FROM ledger_entry
+WHERE sync_status = 'PENDING_SYNC'
+ORDER BY updated_at_epoch_ms ASC, id ASC;
+
+selectAllForSync:
+SELECT *
+FROM ledger_entry
+ORDER BY transaction_date_epoch_ms DESC, id ASC;
+
+upsertEntry:
+INSERT OR REPLACE INTO ledger_entry (
+    id,
+    merchant,
+    amount_cents,
+    currency,
+    category,
+    transaction_date_epoch_ms,
+    notes,
+    receipt_file_name,
+    is_billable,
+    is_deleted,
+    sync_status,
+    updated_at_epoch_ms
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+markSyncedIfUnchanged:
+UPDATE ledger_entry
+SET sync_status = 'SYNCED'
+WHERE id = ? AND updated_at_epoch_ms = ?;
+
+CREATE TABLE app_setting (
+    setting_key TEXT NOT NULL PRIMARY KEY,
+    setting_value TEXT NOT NULL
+);
+
+selectSetting:
+SELECT setting_value
+FROM app_setting
+WHERE setting_key = ?;
+
+upsertSetting:
+INSERT OR REPLACE INTO app_setting (
+    setting_key,
+    setting_value
+) VALUES (?, ?);
+
+deleteSetting:
+DELETE FROM app_setting
+WHERE setting_key = ?;
