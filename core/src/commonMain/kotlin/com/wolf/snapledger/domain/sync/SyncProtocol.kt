@@ -34,6 +34,9 @@ object SyncProtocol {
     /** Full-state Last-Write-Wins sync endpoint. */
     const val ROUTE_SYNC = "/api/v1/sync"
 
+    /** Authenticated receipt binary upload/download endpoint prefix. */
+    const val ROUTE_RECEIPTS = "/api/v1/receipts"
+
     /** WebSocket endpoint streaming [SyncEvent] notifications. */
     const val ROUTE_EVENTS = "/ws/events"
 
