@@ -25,6 +25,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wolf.snapledger.domain.repository.LedgerRepository
 import com.wolf.snapledger.domain.util.CsvExporter
+import com.wolf.snapledger.domain.util.HtmlReportExporter
 import com.wolf.snapledger.domain.util.MoneyFormatter
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -36,12 +37,14 @@ import kotlinx.datetime.TimeZone
  * UI state for the CSV Export screen.
  *
  * @property csvText Full RFC 4180 CSV export of non-deleted entries.
+ * @property htmlReport Self-contained print-ready HTML expense report.
  * @property entryCount Number of active entries in the primary currency.
  * @property formattedTotal Pre-formatted primary-currency total string.
  * @property primaryCurrency Primary currency code from [com.wolf.snapledger.domain.model.LedgerSummary].
  */
 data class ExportUiState(
     val csvText: String = "",
+    val htmlReport: String = "",
     val entryCount: Int = 0,
     val formattedTotal: String = MoneyFormatter.formatCents(0L, "USD"),
     val primaryCurrency: String = "USD",
@@ -62,6 +65,7 @@ class ExportViewModel(
         ) { entries, summary ->
             ExportUiState(
                 csvText = CsvExporter.toCsv(entries, timeZone),
+                htmlReport = HtmlReportExporter.toHtml(entries, timeZone),
                 entryCount = summary.entryCount,
                 formattedTotal = MoneyFormatter.formatCents(summary.totalAmountCents, summary.primaryCurrency),
                 primaryCurrency = summary.primaryCurrency,

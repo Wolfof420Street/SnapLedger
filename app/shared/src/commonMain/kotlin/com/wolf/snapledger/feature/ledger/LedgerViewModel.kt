@@ -28,6 +28,7 @@ import com.wolf.snapledger.data.sync.SyncCoordinator
 import com.wolf.snapledger.domain.model.ExpenseCategory
 import com.wolf.snapledger.domain.model.LedgerEntry
 import com.wolf.snapledger.domain.model.LedgerSummary
+import com.wolf.snapledger.domain.model.SpendAnalytics
 import com.wolf.snapledger.domain.model.SyncStatus
 import com.wolf.snapledger.domain.repository.LedgerRepository
 import com.wolf.snapledger.domain.util.IdGenerator
@@ -44,6 +45,7 @@ import kotlin.time.Clock
  *
  * @property entries Filtered active entries ordered by date descending.
  * @property summary Aggregated summary over all active entries in primary currency.
+ * @property analytics Category and billable breakdown in primary currency.
  * @property searchQuery Current merchant/notes search filter.
  * @property selectedCategory Optional category filter (`null` means All).
  * @property selectedEntry Currently selected entry for the detail/edit panel.
@@ -52,6 +54,7 @@ import kotlin.time.Clock
 data class LedgerUiState(
     val entries: List<LedgerEntry> = emptyList(),
     val summary: LedgerSummary = LedgerSummary.from(emptyList()),
+    val analytics: SpendAnalytics = SpendAnalytics.from(emptyList()),
     val searchQuery: String = "",
     val selectedCategory: ExpenseCategory? = null,
     val selectedEntry: LedgerEntry? = null,
@@ -86,6 +89,7 @@ class LedgerViewModel(
             LedgerUiState(
                 entries = filtered,
                 summary = summary,
+                analytics = SpendAnalytics.from(allEntries),
                 searchQuery = query,
                 selectedCategory = category,
                 selectedEntry = selected,

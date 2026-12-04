@@ -25,15 +25,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wolf.snapledger.data.sync.LanHubGateway
 import com.wolf.snapledger.data.sync.SyncCoordinator
-import com.wolf.snapledger.domain.ai.ExtractionResult
 import com.wolf.snapledger.domain.ai.ReceiptExtractor
 import com.wolf.snapledger.domain.ai.ReceiptInput
+import com.wolf.snapledger.domain.ai.ReceiptInputGuard
 import com.wolf.snapledger.domain.model.ExpenseCategory
-import com.wolf.snapledger.domain.model.LedgerEntry
-import com.wolf.snapledger.domain.model.SyncStatus
+import com.wolf.snapledger.domain.repository.InMemoryReceiptImageStore
 import com.wolf.snapledger.domain.repository.LedgerRepository
+import com.wolf.snapledger.domain.repository.ReceiptImageStore
 import com.wolf.snapledger.domain.util.IdGenerator
-import com.wolf.snapledger.domain.util.MoneyFormatter
 import com.wolf.snapledger.domain.util.MoneyParser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -56,6 +55,7 @@ class CaptureViewModel(
     private val syncCoordinator: SyncCoordinator,
     private val idGenerator: IdGenerator,
     private val clock: Clock,
+    private val receiptImageStore: ReceiptImageStore = InMemoryReceiptImageStore(),
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(CaptureUiState())
     private var extractionJob: Job? = null
@@ -78,7 +78,17 @@ class CaptureViewModel(
         bytes: ByteArray,
         claimedMimeType: String,
     ) {
+        val validMime = ReceiptInputGuard.validateImage(bytes, claimedMimeType).getOrNull()
+        if (validMime != null) {
+            val fileName = "${idGenerator.generate()}.${extensionForMime(validMime)}"
+            _uiState.update { it.copy(attachedImage = AttachedReceiptImage(bytes.copyOf(), fileName)) }
+        }
         startExtraction(ReceiptInput.Image(bytes = bytes, claimedMimeType = claimedMimeType))
+    }
+
+    /** Clears any staged receipt image attachment. */
+    fun onClearAttachedImage() {
+        _uiState.update { it.copy(attachedImage = null) }
     }
 
     /** Cancels any in-flight extraction request. */
@@ -144,23 +154,21 @@ class CaptureViewModel(
             return
         }
 
-        val now = clock.now().toEpochMilliseconds()
+        val attached = current.attachedImage
         val entry =
-            LedgerEntry(
+            current.toNewLedgerEntry(
                 id = idGenerator.generate(),
                 merchant = merchant,
                 amountCents = amountCents,
-                currency = current.currency,
-                category = current.category,
-                transactionDateEpochMs = now,
-                notes = current.notes.trim(),
-                isBillable = current.isBillable,
-                syncStatus = if (lanHubGateway.isHubSupported) SyncStatus.SYNCED else SyncStatus.PENDING_SYNC,
-                updatedAtEpochMs = now,
+                isHubSupported = lanHubGateway.isHubSupported,
+                nowEpochMs = clock.now().toEpochMilliseconds(),
             )
-
         _uiState.update { it.copy(isSaving = true, validationError = null) }
         viewModelScope.launch {
+            if (attached != null && receiptImageStore.save(attached.fileName, attached.bytes).isFailure) {
+                _uiState.update { it.copy(isSaving = false, validationError = CaptureValidationError.SAVE_FAILED) }
+                return@launch
+            }
             val result = repository.upsertEntry(entry)
             if (result.isSuccess) {
                 if (lanHubGateway.isHubSupported) {
@@ -183,7 +191,7 @@ class CaptureViewModel(
                 try {
                     receiptExtractor
                         .extract(input)
-                        .onSuccess(::applyExtractionResult)
+                        .onSuccess { result -> _uiState.update { it.withExtractionResult(result) } }
                         .onFailure { error ->
                             if (error is CancellationException) throw error
                             _uiState.update {
@@ -199,31 +207,11 @@ class CaptureViewModel(
                 }
             }
     }
-
-    private fun applyExtractionResult(result: ExtractionResult) {
-        val parsed = result.parsedReceipt
-        _uiState.update { state ->
-            val extractedCurrency = parsed.currency
-            val nextCurrency = extractedCurrency ?: state.currency
-            val nextCurrencies =
-                if (extractedCurrency != null && extractedCurrency !in state.availableCurrencies) {
-                    state.availableCurrencies + extractedCurrency
-                } else {
-                    state.availableCurrencies
-                }
-            state.copy(
-                merchant = parsed.merchant ?: state.merchant,
-                amountText = parsed.amountCents?.let(MoneyFormatter::formatAmountInput) ?: state.amountText,
-                currency = nextCurrency,
-                availableCurrencies = nextCurrencies,
-                category = result.category,
-                parsedConfidence = parsed.confidence,
-                isExtracting = false,
-                extractionSourceLabel = result.sourceLabel,
-                needsAmountReview = result.needsAmountReview,
-                extractionError = null,
-                validationError = null,
-            )
-        }
-    }
 }
+
+private fun extensionForMime(mimeType: String): String =
+    when (mimeType) {
+        "image/png" -> "png"
+        "image/webp" -> "webp"
+        else -> "jpg"
+    }

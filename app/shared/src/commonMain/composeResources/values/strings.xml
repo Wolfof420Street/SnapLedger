@@ -148,6 +148,8 @@
     <string name="sync_error_server">Sync host returned an unexpected server error.</string>
     <string name="sync_error_invalid_code">Invalid pairing code or missing host/token.</string>
     <string name="sync_error_invalid_port">Enter a valid port between 1 and 65535.</string>
+    <string name="sync_nearby_hubs_label">Nearby Desktop Hubs</string>
+    <string name="sync_nearby_hub_chip_format">%1$s (%2$s:%3$d)</string>
 
     <!-- Export -->
     <string name="export_summary_title">CSV Export Summary</string>
@@ -155,5 +157,23 @@
     <string name="export_total_format">Primary total: %1$s</string>
     <string name="export_preview_title">CSV Preview</string>
     <string name="export_copy_csv">Copy CSV</string>
+    <string name="export_save_csv">Save CSV File</string>
+    <string name="export_save_html">Save Client Report (HTML)</string>
     <string name="export_copied_feedback">CSV copied to clipboard</string>
+    <string name="export_saved_file">File saved</string>
+    <string name="export_save_failed">Could not save file</string>
+
+    <!-- Analytics & Receipt Previews -->
+    <string name="analytics_title">Spend Breakdown</string>
+    <string name="analytics_expand">Show breakdown</string>
+    <string name="analytics_collapse">Hide breakdown</string>
+    <string name="analytics_empty">Add expenses to view your category breakdown.</string>
+    <string name="analytics_billable_ratio_format">Billable %1$d%% (%2$s of %3$s)</string>
+    <string name="analytics_legend_item_format">%1$s · %2$s (%3$d%%)</string>
+    <string name="analytics_chart_cd">Spend breakdown for %1$s, total %2$s. Top categories: %3$s</string>
+    <string name="receipt_preview_title">Receipt Image</string>
+    <string name="receipt_missing_fallback">Receipt image is not available on this device yet. Sync with your hub to fetch it.</string>
+    <string name="receipt_attached_label">Attached receipt: %1$s</string>
+    <string name="receipt_remove_attachment">Remove</string>
+    <string name="cd_receipt_thumbnail">Receipt image thumbnail</string>
 </resources>

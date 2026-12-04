@@ -148,6 +148,8 @@
     <string name="sync_error_server">Kituo kimerudisha hitilafu ya seva.</string>
     <string name="sync_error_invalid_code">Msimbo wa kuunganisha si sahihi.</string>
     <string name="sync_error_invalid_port">Weka mlango halali kati ya 1 na 65535.</string>
+    <string name="sync_nearby_hubs_label">Vituo vya Kompyuta Karibu</string>
+    <string name="sync_nearby_hub_chip_format">%1$s (%2$s:%3$d)</string>
 
     <!-- Export -->
     <string name="export_summary_title">Muhtasari wa CSV</string>
@@ -155,5 +157,23 @@
     <string name="export_total_format">Jumla kuu: %1$s</string>
     <string name="export_preview_title">Hakikisho la CSV</string>
     <string name="export_copy_csv">Nakili CSV</string>
+    <string name="export_save_csv">Hifadhi Faili ya CSV</string>
+    <string name="export_save_html">Hifadhi Ripoti (HTML)</string>
     <string name="export_copied_feedback">CSV imenakiliwa</string>
+    <string name="export_saved_file">Faili imehifadhiwa</string>
+    <string name="export_save_failed">Imeshindwa kuhifadhi faili</string>
+
+    <!-- Analytics & Receipt Previews -->
+    <string name="analytics_title">Mgawanyo wa Matumizi</string>
+    <string name="analytics_expand">Onyesha mgawanyo</string>
+    <string name="analytics_collapse">Ficha mgawanyo</string>
+    <string name="analytics_empty">Ongeza matumizi ili kuona mgawanyo wa kategoria.</string>
+    <string name="analytics_billable_ratio_format">Inayotozwa %1$d%% (%2$s kati ya %3$s)</string>
+    <string name="analytics_legend_item_format">%1$s · %2$s (%3$d%%)</string>
+    <string name="analytics_chart_cd">Mgawanyo wa matumizi kwa %1$s, jumla %2$s. Kategoria kuu: %3$s</string>
+    <string name="receipt_preview_title">Picha ya Risiti</string>
+    <string name="receipt_missing_fallback">Picha ya risiti haipatikani kwenye kifaa hiki bado. Sawazisha na kituo kuipakua.</string>
+    <string name="receipt_attached_label">Risiti iliyoambatanishwa: %1$s</string>
+    <string name="receipt_remove_attachment">Ondoa</string>
+    <string name="cd_receipt_thumbnail">Picha ndogo ya risiti</string>
 </resources>

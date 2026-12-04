@@ -22,7 +22,11 @@
 package com.wolf.snapledger.feature.capture
 
 import com.wolf.snapledger.domain.ai.ExtractionFailure
+import com.wolf.snapledger.domain.ai.ExtractionResult
 import com.wolf.snapledger.domain.model.ExpenseCategory
+import com.wolf.snapledger.domain.model.LedgerEntry
+import com.wolf.snapledger.domain.model.SyncStatus
+import com.wolf.snapledger.domain.util.MoneyFormatter
 
 /**
  * Validation and save errors for the Capture screen.
@@ -37,6 +41,17 @@ enum class CaptureValidationError {
     /** Local persistence failed. */
     SAVE_FAILED,
 }
+
+/**
+ * In-memory image attachment staged on the Capture screen prior to saving.
+ *
+ * @property bytes Validated encoded image bytes.
+ * @property fileName Target validated filename under [ReceiptImageStore].
+ */
+class AttachedReceiptImage(
+    val bytes: ByteArray,
+    val fileName: String,
+)
 
 /**
  * Localized UI error categories mapped from [ExtractionFailure].
@@ -74,6 +89,7 @@ enum class ExtractionUiError {
  * @property notes Optional freeform notes.
  * @property parsedConfidence Confidence score from the last auto-parse, if run.
  * @property isExtracting Whether an extraction request is currently in progress.
+ * @property attachedImage Receipt image staged for local persistence on save, if any.
  * @property extractionSourceLabel Source label for the most recent extraction result.
  * @property needsAmountReview Whether the extracted amount requires user confirmation.
  * @property extractionError Localized extraction error to display, if any.
@@ -92,6 +108,7 @@ data class CaptureUiState(
     val notes: String = "",
     val parsedConfidence: Float? = null,
     val isExtracting: Boolean = false,
+    val attachedImage: AttachedReceiptImage? = null,
     val extractionSourceLabel: String? = null,
     val needsAmountReview: Boolean = false,
     val extractionError: ExtractionUiError? = null,
@@ -116,3 +133,49 @@ internal fun mapExtractionError(error: Throwable): ExtractionUiError =
         is ExtractionFailure.ProviderUnavailable -> ExtractionUiError.PROVIDER_UNAVAILABLE
         else -> ExtractionUiError.PROVIDER_UNAVAILABLE
     }
+
+internal fun CaptureUiState.toNewLedgerEntry(
+    id: String,
+    merchant: String,
+    amountCents: Long,
+    isHubSupported: Boolean,
+    nowEpochMs: Long,
+): LedgerEntry =
+    LedgerEntry(
+        id = id,
+        merchant = merchant,
+        amountCents = amountCents,
+        currency = currency,
+        category = category,
+        transactionDateEpochMs = nowEpochMs,
+        notes = notes.trim(),
+        isBillable = isBillable,
+        receiptFileName = attachedImage?.fileName,
+        syncStatus = if (isHubSupported) SyncStatus.SYNCED else SyncStatus.PENDING_SYNC,
+        updatedAtEpochMs = nowEpochMs,
+    )
+
+internal fun CaptureUiState.withExtractionResult(result: ExtractionResult): CaptureUiState {
+    val parsed = result.parsedReceipt
+    val extractedCurrency = parsed.currency
+    val nextCurrency = extractedCurrency ?: currency
+    val nextCurrencies =
+        if (extractedCurrency != null && extractedCurrency !in availableCurrencies) {
+            availableCurrencies + extractedCurrency
+        } else {
+            availableCurrencies
+        }
+    return copy(
+        merchant = parsed.merchant ?: merchant,
+        amountText = parsed.amountCents?.let(MoneyFormatter::formatAmountInput) ?: amountText,
+        currency = nextCurrency,
+        availableCurrencies = nextCurrencies,
+        category = result.category,
+        parsedConfidence = parsed.confidence,
+        isExtracting = false,
+        extractionSourceLabel = result.sourceLabel,
+        needsAmountReview = result.needsAmountReview,
+        extractionError = null,
+        validationError = null,
+    )
+}

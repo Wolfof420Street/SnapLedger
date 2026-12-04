@@ -55,6 +55,8 @@ import com.wolf.snapledger.designsystem.theme.SnapTheme
 import com.wolf.snapledger.domain.model.ExpenseCategory
 import com.wolf.snapledger.domain.model.LedgerEntry
 import com.wolf.snapledger.domain.model.LedgerSummary
+import com.wolf.snapledger.domain.repository.InMemoryReceiptImageStore
+import com.wolf.snapledger.domain.repository.ReceiptImageStore
 import com.wolf.snapledger.domain.util.MoneyFormatter
 import com.wolf.snapledger.feature.common.labelResource
 import com.wolf.snapledger.feature.ledger.LedgerUiState
@@ -89,6 +91,7 @@ fun LedgerScreen(
     onNavigateToCapture: () -> Unit,
     onLoadSampleEntries: () -> Unit,
     modifier: Modifier = Modifier,
+    receiptImageStore: ReceiptImageStore = InMemoryReceiptImageStore(),
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize().padding(SnapTheme.spacing.lg)) {
         val isSplitPane = maxWidth >= SPLIT_PANE_BREAKPOINT
@@ -101,6 +104,7 @@ fun LedgerScreen(
                 verticalArrangement = Arrangement.spacedBy(SnapTheme.spacing.md),
             ) {
                 LedgerKpiRow(summary = uiState.summary)
+                SpendAnalyticsCard(analytics = uiState.analytics)
                 LedgerFilterBar(
                     searchQuery = uiState.searchQuery,
                     selectedCategory = uiState.selectedCategory,
@@ -124,6 +128,7 @@ fun LedgerScreen(
                     onDelete = { onDeleteEntry(uiState.selectedEntry.id) },
                     onDismiss = onDismissDetail,
                     modifier = Modifier.weight(0.8f).verticalScroll(rememberScrollState()),
+                    receiptImageStore = receiptImageStore,
                 )
             }
         }
@@ -138,6 +143,7 @@ fun LedgerScreen(
                     onDelete = { onDeleteEntry(uiState.selectedEntry.id) },
                     onDismiss = onDismissDetail,
                     modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    receiptImageStore = receiptImageStore,
                 )
             }
         }

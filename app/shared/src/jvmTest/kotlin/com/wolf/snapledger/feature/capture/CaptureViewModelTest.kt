@@ -35,6 +35,8 @@ import com.wolf.snapledger.domain.model.ParsedReceipt
 import com.wolf.snapledger.domain.model.SyncStatus
 import com.wolf.snapledger.domain.parser.ReceiptTextParser
 import com.wolf.snapledger.domain.repository.InMemoryLedgerRepository
+import com.wolf.snapledger.domain.repository.InMemoryReceiptImageStore
+import com.wolf.snapledger.domain.repository.ReceiptImageStore
 import com.wolf.snapledger.domain.sync.HealthResponse
 import com.wolf.snapledger.domain.sync.PairingConfigStore
 import com.wolf.snapledger.domain.sync.SyncClient
@@ -201,6 +203,7 @@ class CaptureViewModelTest {
         hub: LanHubGateway,
         syncClient: SyncClient,
         extractor: ReceiptExtractor = FakeReceiptExtractor(),
+        imageStore: ReceiptImageStore = InMemoryReceiptImageStore(),
     ): CaptureViewModel {
         val coordinator = SyncCoordinator(FakePairingStore(), syncClient, hub, fakeClock, testDispatcher)
         return CaptureViewModel(
@@ -210,6 +213,7 @@ class CaptureViewModelTest {
             syncCoordinator = coordinator,
             idGenerator = IdGenerator { "cap-1" },
             clock = fakeClock,
+            receiptImageStore = imageStore,
         )
     }
 

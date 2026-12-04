@@ -50,6 +50,7 @@ import com.wolf.snapledger.designsystem.layout.SnapAdaptiveScaffold
 import com.wolf.snapledger.designsystem.layout.SnapDestination
 import com.wolf.snapledger.designsystem.theme.SnapLedgerTheme
 import com.wolf.snapledger.designsystem.theme.SnapTheme
+import com.wolf.snapledger.domain.repository.ReceiptImageStore
 import com.wolf.snapledger.feature.capture.AiSettingsViewModel
 import com.wolf.snapledger.feature.capture.CaptureViewModel
 import com.wolf.snapledger.feature.capture.ui.AiProvidersSection
@@ -81,6 +82,7 @@ fun App() {
 
     val syncCoordinator: SyncCoordinator = koinInject()
     val lanHubGateway: LanHubGateway = koinInject()
+    val receiptImageStore: ReceiptImageStore = koinInject()
     val ledgerViewModel: LedgerViewModel = koinViewModel()
     val captureViewModel: CaptureViewModel = koinViewModel()
     val aiSettingsViewModel: AiSettingsViewModel = koinViewModel()
@@ -141,6 +143,7 @@ fun App() {
                             onDeleteEntry = ledgerViewModel::onDeleteEntry,
                             onNavigateToCapture = { destinationName = SnapDestination.CAPTURE.name },
                             onLoadSampleEntries = ledgerViewModel::onLoadSampleEntries,
+                            receiptImageStore = receiptImageStore,
                         )
                     }
 
@@ -159,6 +162,7 @@ fun App() {
                             onBillableChange = captureViewModel::onBillableChange,
                             onNotesChange = captureViewModel::onNotesChange,
                             onSaveEntry = captureViewModel::onSaveEntry,
+                            onClearAttachedImage = captureViewModel::onClearAttachedImage,
                             aiSettingsSection = {
                                 AiProvidersSection(
                                     uiState = aiSettingsState,
@@ -191,6 +195,7 @@ fun App() {
                             onTestConnection = syncViewModel::onTestConnection,
                             onSaveAndSync = syncViewModel::onSaveAndSync,
                             onClearPairing = syncViewModel::onClearPairing,
+                            onSelectDiscoveredHub = syncViewModel::onSelectDiscoveredHub,
                         )
                     }
 

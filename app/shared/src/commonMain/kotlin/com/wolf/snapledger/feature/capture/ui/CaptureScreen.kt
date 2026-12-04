@@ -21,6 +21,7 @@
  */
 package com.wolf.snapledger.feature.capture.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -29,6 +30,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -37,20 +39,27 @@ import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
 import com.wolf.snapledger.designsystem.component.SnapButton
 import com.wolf.snapledger.designsystem.component.SnapButtonVariant
 import com.wolf.snapledger.designsystem.component.SnapTextField
 import com.wolf.snapledger.designsystem.theme.SnapTheme
 import com.wolf.snapledger.domain.model.ExpenseCategory
+import com.wolf.snapledger.feature.capture.AttachedReceiptImage
 import com.wolf.snapledger.feature.capture.CaptureSamples
 import com.wolf.snapledger.feature.capture.CaptureUiState
 import com.wolf.snapledger.feature.capture.CaptureValidationError
+import com.wolf.snapledger.feature.common.rememberDecodedImageBitmap
 import com.wolf.snapledger.resources.Res
 import com.wolf.snapledger.resources.action_save
 import com.wolf.snapledger.resources.capture_amount_label
@@ -66,6 +75,9 @@ import com.wolf.snapledger.resources.capture_raw_placeholder
 import com.wolf.snapledger.resources.capture_sample_mobile_money
 import com.wolf.snapledger.resources.capture_sample_usd
 import com.wolf.snapledger.resources.capture_scan_image
+import com.wolf.snapledger.resources.cd_receipt_thumbnail
+import com.wolf.snapledger.resources.receipt_attached_label
+import com.wolf.snapledger.resources.receipt_remove_attachment
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.name
@@ -93,6 +105,7 @@ fun CaptureScreen(
     onNotesChange: (String) -> Unit,
     onSaveEntry: () -> Unit,
     modifier: Modifier = Modifier,
+    onClearAttachedImage: () -> Unit = {},
     aiSettingsSection: @Composable () -> Unit = {},
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -160,6 +173,13 @@ fun CaptureScreen(
             uiState = uiState,
             onCancelExtraction = onCancelExtraction,
         )
+
+        uiState.attachedImage?.let { attached ->
+            AttachedReceiptPreview(
+                attached = attached,
+                onRemove = onClearAttachedImage,
+            )
+        }
 
         SnapTextField(
             value = uiState.merchant,
@@ -231,5 +251,37 @@ fun CaptureScreen(
         )
 
         aiSettingsSection()
+    }
+}
+
+@Composable
+private fun AttachedReceiptPreview(
+    attached: AttachedReceiptImage,
+    onRemove: () -> Unit,
+) {
+    val bitmap = rememberDecodedImageBitmap(bytes = attached.bytes, cacheKey = attached.fileName)
+    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(SnapTheme.spacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(SnapTheme.spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (bitmap != null) {
+                Image(
+                    bitmap = bitmap,
+                    contentDescription = stringResource(Res.string.cd_receipt_thumbnail),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(56.dp).clip(SnapTheme.shapes.small),
+                )
+            }
+            Text(
+                text = stringResource(Res.string.receipt_attached_label, attached.fileName),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onRemove) {
+                Text(text = stringResource(Res.string.receipt_remove_attachment))
+            }
+        }
     }
 }
