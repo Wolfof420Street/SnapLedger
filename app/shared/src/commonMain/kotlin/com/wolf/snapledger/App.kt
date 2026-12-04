@@ -99,12 +99,14 @@ fun App() {
     val exportState by exportViewModel.uiState.collectAsState()
     val hubState by lanHubGateway.state.collectAsState()
     val coordState by syncCoordinator.state.collectAsState()
+    val isSpokeConnected by syncCoordinator.isLiveConnected.collectAsState()
 
     val topBarStatus =
         resolveTopBarStatus(
             isHubSupported = lanHubGateway.isHubSupported,
             hubState = hubState,
             coordinatorState = coordState,
+            isSpokeConnected = isSpokeConnected,
             pendingCount = ledgerState.summary.pendingSyncCount,
         )
 
@@ -212,6 +214,7 @@ private fun resolveTopBarStatus(
     isHubSupported: Boolean,
     hubState: LanHubState,
     coordinatorState: CoordinatorState,
+    isSpokeConnected: Boolean,
     pendingCount: Int,
 ): SnapSyncStatus =
     if (isHubSupported) {
@@ -219,11 +222,8 @@ private fun resolveTopBarStatus(
     } else {
         when {
             coordinatorState is CoordinatorState.NotPaired -> SnapSyncStatus.LOCAL_ONLY
-
-            coordinatorState is CoordinatorState.Syncing ||
-                coordinatorState is CoordinatorState.Failed ||
-                pendingCount > 0 -> SnapSyncStatus.PENDING
-
+            coordinatorState is CoordinatorState.Failed || !isSpokeConnected -> SnapSyncStatus.DISCONNECTED
+            coordinatorState is CoordinatorState.Syncing || pendingCount > 0 -> SnapSyncStatus.PENDING
             else -> SnapSyncStatus.SYNCED
         }
     }

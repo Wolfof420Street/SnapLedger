@@ -55,6 +55,9 @@ import io.ktor.websocket.readText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
 
 /**
@@ -68,6 +71,10 @@ class KtorLanSyncClient(
     private val repository: LedgerRepository,
     private val receiptImageStore: ReceiptImageStore = InMemoryReceiptImageStore(),
 ) : SyncClient {
+    private val _isLiveConnected = MutableStateFlow(false)
+
+    override val isLiveConnected: StateFlow<Boolean> = _isLiveConnected.asStateFlow()
+
     override suspend fun testConnection(payload: PairingPayload): Result<HealthResponse> =
         executeMapped {
             val response =
@@ -133,17 +140,24 @@ class KtorLanSyncClient(
                             }
                         },
                     ) {
+                        _isLiveConnected.value = true
                         backoffMs = INITIAL_BACKOFF_MS
-                        for (frame in incoming) {
-                            if (frame is Frame.Text) {
-                                val event = SnapJson.decodeFromString(SyncEvent.serializer(), frame.readText())
-                                emit(event)
+                        try {
+                            for (frame in incoming) {
+                                if (frame is Frame.Text) {
+                                    val event = SnapJson.decodeFromString(SyncEvent.serializer(), frame.readText())
+                                    emit(event)
+                                }
                             }
+                        } finally {
+                            _isLiveConnected.value = false
                         }
                     }
                 } catch (cancellation: CancellationException) {
+                    _isLiveConnected.value = false
                     throw cancellation
                 } catch (throwable: Throwable) {
+                    _isLiveConnected.value = false
                     if (isUnauthorizedError(throwable)) {
                         throw SyncFailure.Unauthorized()
                     }

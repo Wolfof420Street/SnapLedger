@@ -86,6 +86,7 @@ class SyncCoordinator(
     private val dispatcher: CoroutineDispatcher,
 ) {
     private val _state = MutableStateFlow<CoordinatorState>(CoordinatorState.NotPaired)
+    private val _isLiveConnected = MutableStateFlow(false)
     private val syncMutex = Mutex()
     private val dirtyMutex = Mutex()
     private var isSyncRunning = false
@@ -95,6 +96,9 @@ class SyncCoordinator(
 
     /** Observable synchronization coordinator state. */
     val state: StateFlow<CoordinatorState> = _state.asStateFlow()
+
+    /** Whether the live WebSocket event stream to the paired desktop host is currently open. */
+    val isLiveConnected: StateFlow<Boolean> = _isLiveConnected.asStateFlow()
 
     /**
      * Starts observing saved pairing configuration and remote WebSocket events.
@@ -108,6 +112,11 @@ class SyncCoordinator(
         coordinatorScope = scope
         observerJob =
             scope.launch {
+                launch {
+                    syncClient.isLiveConnected.collect { connected ->
+                        _isLiveConnected.value = connected
+                    }
+                }
                 pairingConfigStore.observePairingPayload().collectLatest { payload ->
                     handlePairingChange(payload)
                 }
@@ -122,6 +131,7 @@ class SyncCoordinator(
         observerJob = null
         coordinatorScope?.cancel()
         coordinatorScope = null
+        _isLiveConnected.value = false
     }
 
     /**
@@ -156,6 +166,7 @@ class SyncCoordinator(
     @Suppress("TooGenericExceptionCaught")
     private suspend fun handlePairingChange(payload: PairingPayload?) {
         if (payload == null) {
+            _isLiveConnected.value = false
             _state.value = CoordinatorState.NotPaired
             return
         }

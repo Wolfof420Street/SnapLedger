@@ -23,6 +23,7 @@ package com.wolf.snapledger.domain.sync
 
 import com.wolf.snapledger.domain.model.PairingPayload
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * Client contract for pairing health checks, full-state Last-Write-Wins sync, and event streaming.
@@ -44,4 +45,10 @@ interface SyncClient {
      * capped exponential backoff on transient failures and stopping on [SyncFailure.Unauthorized].
      */
     fun observeRemoteEvents(payload: PairingPayload): Flow<SyncEvent>
+
+    /**
+     * Emits whether the live WebSocket event stream to the paired host is currently connected.
+     */
+    val isLiveConnected: Flow<Boolean>
+        get() = emptyFlow()
 }
