@@ -10,9 +10,7 @@ SnapLedger lets you capture receipts and mobile money SMS confirmations on your 
 
 Side-by-side demo showing live pairing, receipt capture & image sync, and real-time WebSocket connection status between Desktop (JVM) and Pixel Fold (Android):
 
-<video src="./snapledger_demo_readme.webm" controls width="100%"></video>
-
-> Fallback link: [Watch side-by-side Desktop + Pixel Fold demo (`snapledger_demo_readme.webm`)](./snapledger_demo_readme.webm)
+<video src="https://media.affirmi.tech/social/2026-12-04%2007-14-12.mkv" controls width="100%"></video>
 
 ---
 
