@@ -72,6 +72,8 @@ SnapLedger works completely offline out of the box. If you want to scan receipt 
 
 ## Verification & Quality Gates
 
+- **CI:** Primary CI runs via GitHub Actions (`.github/workflows/quality-gate.yml`), alongside an optional Travis CI configuration (`.travis.yml`, unverified until first green build); see [docs/CI.md](docs/CI.md).
+
 ```bash
 ./gradlew spotlessApply spotlessCheck detekt checkFileLength \
   :core:jvmTest :sync-host:test :app:shared:jvmTest :server:test \
