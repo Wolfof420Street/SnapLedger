@@ -2,15 +2,25 @@
 
 **Offline-first expense capture & encrypted-token LAN ledger sync built with Kotlin Multiplatform.**
 
-SnapLedger lets you capture receipts and mobile money SMS confirmations on your phone or desktop, edit and categorize entries offline, export RFC-4180 CSV reports, and synchronize directly over your local Wi-Fi network with a Desktop LAN Hub — with zero cloud dependency.
+SnapLedger lets you capture receipts and mobile money SMS confirmations on your phone or desktop, inspect spend analytics offline, export formula-safe CSV and HTML client reports, and synchronize directly over local Wi-Fi with an embedded Desktop LAN Hub — with zero cloud dependency and **90.61% shared Kotlin client code**.
+
+---
+
+## Live Demo (Desktop Hub + Android Spoke)
+
+Side-by-side demo showing live pairing, receipt capture & image sync, and real-time WebSocket connection status between Desktop (JVM) and Pixel Fold (Android):
+
+<video src="./snapledger_demo_readme.webm" controls width="100%"></video>
+
+> Fallback link: [Watch side-by-side Desktop + Pixel Fold demo (`snapledger_demo_readme.webm`)](./snapledger_demo_readme.webm)
 
 ---
 
 ## Key Features
 
 - **100% Usable Offline (No API Key Required):** Deterministic `ReceiptTextParser` parses mobile money SMS and multi-currency receipts (`KES`, `USD`, `EUR`, `GBP`, etc.) locally on-device.
-- **Optional AI & OCR Failover:** Optionally configure your own Gemini, OpenRouter, or local Ollama endpoint for receipt image scanning and low-confidence text fallback. See [docs/AI_PIPELINE.md](docs/AI_PIPELINE.md).
-- **Direct LAN Sync (Desktop Hub + Mobile Spoke):** Desktop runs an embedded Ktor sync host (`:sync-host`) with `snapledger://pair?...` pairing codes, optional UDP nearby-hub discovery on Android/Desktop (requires Apple's `com.apple.developer.networking.multicast` entitlement on iOS, so iOS pairs via code/manual host), token authentication, rate limiting, LWW conflict resolution, and 4-phase receipt image sync. See [docs/SYNC_PROTOCOL.md](docs/SYNC_PROTOCOL.md).
+- **Optional AI & OCR Failover:** Optionally configure your own Gemini, OpenRouter, or local Ollama endpoint for receipt image scanning and low-confidence text fallback. Keys stay local on-device. See [docs/AI_PIPELINE.md](docs/AI_PIPELINE.md).
+- **Direct LAN Sync (Desktop Hub + Mobile Spoke):** Embedded Ktor sync host (`:sync-host`) with `snapledger://pair?...` pairing codes, optional UDP nearby-hub discovery on Android/Desktop (iOS uses pairing code / manual host due to Apple's `com.apple.developer.networking.multicast` entitlement), constant-time token auth, rate limiting, Last-Write-Wins (LWW) conflict resolution, live WebSocket status, and 4-phase receipt image sync. See [docs/SYNC_PROTOCOL.md](docs/SYNC_PROTOCOL.md).
 - **Spend Analytics & Receipt Previews:** Pure Compose `Canvas` donut chart breakdown, billable ratio bar, and off-main-thread bounded receipt thumbnail previews.
 - **Bilingual UI:** Full English (`en`) and Swahili (`sw`) localization verified by automated parity tests.
 - **CSV & HTML Client Reports:** Formula-injection-safe RFC-4180 CSV export and HTML-escaped print-ready client reports saved via FileKit or copied to clipboard.
@@ -25,7 +35,7 @@ SnapLedger lets you capture receipts and mobile money SMS confirmations on your 
 | `:app:shared` | Compose Multiplatform UI, Material 3 `SnapTheme`, SQLDelight persistence, Ktor sync & AI clients, Koin DI |
 | `:app:androidApp` | Thin Android application shell |
 | `:app:desktopApp` | Thin Desktop JVM application shell + embedded LAN sync host |
-| `:sync-host` | Engine-agnostic Ktor LAN sync server, auth rate limiter, and `LanHostController` |
+| `:sync-host` | Engine-agnostic Ktor LAN sync server, auth rate limiter, hardened `FileReceiptImageStore`, and `LanHostController` |
 | `:server` | Standalone Ktor backend server |
 
 ---
@@ -57,7 +67,7 @@ SnapLedger lets you capture receipts and mobile money SMS confirmations on your 
 ```
 
 ### iOS (macOS + Xcode required)
-Open `iosApp/iosApp.xcodeproj` in Xcode, select a simulator or device, and run. Xcode invokes the Gradle KMP framework build automatically.
+Open `iosApp/iosApp.xcodeproj` in Xcode, select a simulator or device, and run. Xcode invokes the Gradle KMP framework build automatically. *(iOS compilation and runtime are unverified on Linux.)*
 
 ---
 
@@ -74,11 +84,9 @@ SnapLedger works completely offline out of the box. If you want to scan receipt 
 
 - **CI:** Primary CI runs via GitHub Actions (`.github/workflows/quality-gate.yml`), alongside an optional Travis CI configuration (`.travis.yml`, unverified until first green build); see [docs/CI.md](docs/CI.md).
 
+Run the full local quality gate:
 ```bash
-./gradlew spotlessApply spotlessCheck detekt checkFileLength \
-  :core:jvmTest :sync-host:test :app:shared:jvmTest :server:test \
-  :core:koverVerify :sync-host:koverVerify :app:shared:koverVerify \
-  :app:desktopApp:compileKotlin :app:androidApp:assembleDebug
+./scripts/ci/verify.sh
 ```
 
 Measure shared KMP code ratio:
