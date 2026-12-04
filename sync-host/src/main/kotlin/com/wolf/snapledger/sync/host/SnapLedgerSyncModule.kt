@@ -22,7 +22,9 @@
 package com.wolf.snapledger.sync.host
 
 import com.wolf.snapledger.domain.model.SyncEnvelope
+import com.wolf.snapledger.domain.repository.InMemoryReceiptImageStore
 import com.wolf.snapledger.domain.repository.LedgerRepository
+import com.wolf.snapledger.domain.repository.ReceiptImageStore
 import com.wolf.snapledger.domain.sync.HealthResponse
 import com.wolf.snapledger.domain.sync.SnapJson
 import com.wolf.snapledger.domain.sync.SyncEvent
@@ -69,6 +71,7 @@ fun Application.configureSnapLedgerSync(
     eventBus: MutableSharedFlow<SyncEvent>,
     clock: Clock = Clock.System,
     authFailureLimiter: AuthFailureLimiter = AuthFailureLimiter(clock),
+    receiptImageStore: ReceiptImageStore = InMemoryReceiptImageStore(),
 ) {
     configureSnapLedgerSync(
         repository = repository,
@@ -77,6 +80,7 @@ fun Application.configureSnapLedgerSync(
         eventBus = eventBus,
         clock = clock,
         authFailureLimiter = authFailureLimiter,
+        receiptImageStore = receiptImageStore,
     )
 }
 
@@ -91,6 +95,7 @@ fun Application.configureSnapLedgerSync(
     eventBus: MutableSharedFlow<SyncEvent>,
     clock: Clock = Clock.System,
     authFailureLimiter: AuthFailureLimiter = AuthFailureLimiter(clock),
+    receiptImageStore: ReceiptImageStore = InMemoryReceiptImageStore(),
 ) {
     install(ContentNegotiation) {
         json(SnapJson)
@@ -113,6 +118,10 @@ fun Application.configureSnapLedgerSync(
         route(SyncProtocol.ROUTE_EVENTS) {
             install(authPlugin)
             eventsRoute(eventBus)
+        }
+        route("${SyncProtocol.ROUTE_RECEIPTS}/{fileName}") {
+            install(authPlugin)
+            receiptsRoute(receiptImageStore)
         }
     }
 }

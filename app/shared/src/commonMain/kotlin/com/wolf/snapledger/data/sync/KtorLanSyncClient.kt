@@ -23,7 +23,9 @@ package com.wolf.snapledger.data.sync
 
 import com.wolf.snapledger.domain.model.PairingPayload
 import com.wolf.snapledger.domain.model.SyncEnvelope
+import com.wolf.snapledger.domain.repository.InMemoryReceiptImageStore
 import com.wolf.snapledger.domain.repository.LedgerRepository
+import com.wolf.snapledger.domain.repository.ReceiptImageStore
 import com.wolf.snapledger.domain.sync.HealthResponse
 import com.wolf.snapledger.domain.sync.SnapJson
 import com.wolf.snapledger.domain.sync.SyncClient
@@ -64,6 +66,7 @@ import kotlinx.coroutines.flow.flow
 class KtorLanSyncClient(
     private val httpClient: HttpClient,
     private val repository: LedgerRepository,
+    private val receiptImageStore: ReceiptImageStore = InMemoryReceiptImageStore(),
 ) : SyncClient {
     override suspend fun testConnection(payload: PairingPayload): Result<HealthResponse> =
         executeMapped {
@@ -95,6 +98,19 @@ class KtorLanSyncClient(
             val syncResponse = response.body<SyncResponse>()
             repository.markEntriesSynced(pending).getOrThrow()
             val applied = repository.upsertAllByLastWriteWins(syncResponse.serverEntries).getOrThrow()
+            val localEntries = repository.getAllEntriesForSync()
+            uploadPendingReceipts(
+                httpClient = httpClient,
+                payload = payload,
+                entries = pending + localEntries,
+                receiptImageStore = receiptImageStore,
+            )
+            downloadMissingReceipts(
+                httpClient = httpClient,
+                payload = payload,
+                serverEntries = syncResponse.serverEntries,
+                receiptImageStore = receiptImageStore,
+            )
             SyncReport(
                 pushedCount = pending.size,
                 pulledCount = syncResponse.serverEntries.size,
