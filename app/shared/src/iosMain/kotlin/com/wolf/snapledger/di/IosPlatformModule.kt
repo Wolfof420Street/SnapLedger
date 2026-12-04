@@ -23,8 +23,12 @@ package com.wolf.snapledger.di
 
 import com.wolf.snapledger.data.database.DatabaseDriverFactory
 import com.wolf.snapledger.data.database.IosDatabaseDriverFactory
+import com.wolf.snapledger.data.repository.IosReceiptImageStore
+import com.wolf.snapledger.data.sync.IosLanHubDiscovery
+import com.wolf.snapledger.data.sync.LanHubDiscovery
 import com.wolf.snapledger.data.sync.LanHubGateway
 import com.wolf.snapledger.data.sync.UnsupportedLanHubGateway
+import com.wolf.snapledger.domain.repository.ReceiptImageStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import org.koin.core.module.Module
@@ -37,5 +41,7 @@ actual fun platformSharedModule(): Module =
     module {
         single<DatabaseDriverFactory> { IosDatabaseDriverFactory() }
         single<CoroutineDispatcher> { Dispatchers.Default }
+        single<ReceiptImageStore> { IosReceiptImageStore(ioDispatcher = get()) }
+        single<LanHubDiscovery> { IosLanHubDiscovery() }
         single<LanHubGateway> { UnsupportedLanHubGateway() }
     }

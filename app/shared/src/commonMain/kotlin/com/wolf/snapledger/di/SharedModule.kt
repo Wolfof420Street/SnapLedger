@@ -86,6 +86,7 @@ val sharedModule: Module =
             KtorLanSyncClient(
                 httpClient = get(),
                 repository = get(),
+                receiptImageStore = get(),
             )
         }
         single<AiConfigStore> {
@@ -127,6 +128,7 @@ val sharedModule: Module =
             CaptureViewModel(
                 repository = get(),
                 receiptExtractor = get(),
+                receiptImageStore = get(),
                 lanHubGateway = get(),
                 syncCoordinator = get(),
                 idGenerator = get(),
@@ -147,6 +149,7 @@ val sharedModule: Module =
                 syncClient = get(),
                 idGenerator = get(),
                 clock = get(),
+                lanHubDiscovery = get(),
             )
         }
         viewModel {

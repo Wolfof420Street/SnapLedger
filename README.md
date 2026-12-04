@@ -10,9 +10,10 @@ SnapLedger lets you capture receipts and mobile money SMS confirmations on your 
 
 - **100% Usable Offline (No API Key Required):** Deterministic `ReceiptTextParser` parses mobile money SMS and multi-currency receipts (`KES`, `USD`, `EUR`, `GBP`, etc.) locally on-device.
 - **Optional AI & OCR Failover:** Optionally configure your own Gemini, OpenRouter, or local Ollama endpoint for receipt image scanning and low-confidence text fallback. See [docs/AI_PIPELINE.md](docs/AI_PIPELINE.md).
-- **Direct LAN Sync (Desktop Hub + Mobile Spoke):** Desktop runs an embedded Ktor sync host (`:sync-host`) with `snapledger://pair?...` pairing codes, Bearer token authentication, rate limiting, Last-Write-Wins (LWW) conflict resolution, and live WebSocket updates.
+- **Direct LAN Sync (Desktop Hub + Mobile Spoke):** Desktop runs an embedded Ktor sync host (`:sync-host`) with `snapledger://pair?...` pairing codes, optional UDP nearby-hub discovery on Android/Desktop (requires Apple's `com.apple.developer.networking.multicast` entitlement on iOS, so iOS pairs via code/manual host), token authentication, rate limiting, LWW conflict resolution, and 4-phase receipt image sync. See [docs/SYNC_PROTOCOL.md](docs/SYNC_PROTOCOL.md).
+- **Spend Analytics & Receipt Previews:** Pure Compose `Canvas` donut chart breakdown, billable ratio bar, and off-main-thread bounded receipt thumbnail previews.
 - **Bilingual UI:** Full English (`en`) and Swahili (`sw`) localization verified by automated parity tests.
-- **CSV Export:** Formula-injection-safe RFC-4180 CSV export with clipboard copy.
+- **CSV & HTML Client Reports:** Formula-injection-safe RFC-4180 CSV export and HTML-escaped print-ready client reports saved via FileKit or copied to clipboard.
 
 ---
 
@@ -20,7 +21,7 @@ SnapLedger lets you capture receipts and mobile money SMS confirmations on your 
 
 | Module | Purpose |
 | :--- | :--- |
-| `:core` | Pure KMP domain models, `ReceiptTextParser`, `CsvExporter`, LWW sync math, AI guardrails (`commonMain`) |
+| `:core` | Pure KMP domain models, `SpendAnalytics`, `ReceiptTextParser`, `CsvExporter`, `HtmlReportExporter`, LWW sync math, AI guardrails (`commonMain`) |
 | `:app:shared` | Compose Multiplatform UI, Material 3 `SnapTheme`, SQLDelight persistence, Ktor sync & AI clients, Koin DI |
 | `:app:androidApp` | Thin Android application shell |
 | `:app:desktopApp` | Thin Desktop JVM application shell + embedded LAN sync host |

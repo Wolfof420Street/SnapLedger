@@ -24,12 +24,17 @@ package com.wolf.snapledger.di
 import com.wolf.snapledger.data.database.DatabaseDriverFactory
 import com.wolf.snapledger.data.database.JvmDatabaseDriverFactory
 import com.wolf.snapledger.data.sync.JvmLanHubGateway
+import com.wolf.snapledger.data.sync.LanHubDiscovery
 import com.wolf.snapledger.data.sync.LanHubGateway
+import com.wolf.snapledger.data.sync.UdpLanHubDiscovery
+import com.wolf.snapledger.domain.repository.ReceiptImageStore
+import com.wolf.snapledger.sync.host.FileReceiptImageStore
 import com.wolf.snapledger.sync.host.LanHostController
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import java.nio.file.Path
 
 /**
  * Desktop JVM Koin bindings for [DatabaseDriverFactory], [Dispatchers.IO], [LanHostController],
@@ -39,6 +44,13 @@ actual fun platformSharedModule(): Module =
     module {
         single<DatabaseDriverFactory> { JvmDatabaseDriverFactory() }
         single<CoroutineDispatcher> { Dispatchers.IO }
-        single { LanHostController(repository = get()) }
+        single<ReceiptImageStore> {
+            FileReceiptImageStore(
+                rootDir = Path.of(System.getProperty("user.home"), ".snapledger", "receipts"),
+                ioDispatcher = get(),
+            )
+        }
+        single { LanHostController(repository = get(), receiptImageStore = get()) }
+        single<LanHubDiscovery> { UdpLanHubDiscovery(clock = get(), ioDispatcher = get()) }
         single<LanHubGateway> { JvmLanHubGateway(controller = get()) }
     }

@@ -23,8 +23,12 @@ package com.wolf.snapledger.di
 
 import com.wolf.snapledger.data.database.AndroidDatabaseDriverFactory
 import com.wolf.snapledger.data.database.DatabaseDriverFactory
+import com.wolf.snapledger.data.repository.AndroidReceiptImageStore
+import com.wolf.snapledger.data.sync.LanHubDiscovery
 import com.wolf.snapledger.data.sync.LanHubGateway
+import com.wolf.snapledger.data.sync.UdpLanHubDiscovery
 import com.wolf.snapledger.data.sync.UnsupportedLanHubGateway
+import com.wolf.snapledger.domain.repository.ReceiptImageStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import org.koin.android.ext.koin.androidContext
@@ -38,5 +42,7 @@ actual fun platformSharedModule(): Module =
     module {
         single<DatabaseDriverFactory> { AndroidDatabaseDriverFactory(androidContext()) }
         single<CoroutineDispatcher> { Dispatchers.IO }
+        single<ReceiptImageStore> { AndroidReceiptImageStore(context = androidContext(), ioDispatcher = get()) }
+        single<LanHubDiscovery> { UdpLanHubDiscovery(clock = get(), ioDispatcher = get()) }
         single<LanHubGateway> { UnsupportedLanHubGateway() }
     }

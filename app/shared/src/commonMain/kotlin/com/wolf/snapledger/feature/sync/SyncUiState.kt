@@ -22,6 +22,7 @@
 package com.wolf.snapledger.feature.sync
 
 import com.wolf.snapledger.data.sync.CoordinatorState
+import com.wolf.snapledger.data.sync.DiscoveredLanHub
 import com.wolf.snapledger.data.sync.LanHubState
 import com.wolf.snapledger.domain.model.PairingPayload
 import com.wolf.snapledger.domain.sync.HealthResponse
@@ -65,6 +66,7 @@ enum class SyncUiError {
  * @property tokenInput Manual session token input.
  * @property desktopNameInput Manual desktop display name input.
  * @property savedPayload Currently persisted [PairingPayload], if paired.
+ * @property discoveredHubs Nearby Desktop Sync Hubs discovered via unauthenticated UDP beacons.
  * @property testConnectionHealth Most recent [HealthResponse] from `Test Connection`.
  * @property lastReport Most recent [SyncReport] from a completed sync.
  * @property error Localized UI error to display, if any.
@@ -83,6 +85,7 @@ data class SyncUiState(
     val tokenInput: String = "",
     val desktopNameInput: String = DEFAULT_DESKTOP_NAME,
     val savedPayload: PairingPayload? = null,
+    val discoveredHubs: List<DiscoveredLanHub> = emptyList(),
     val testConnectionHealth: HealthResponse? = null,
     val lastReport: SyncReport? = null,
     val error: SyncUiError? = null,

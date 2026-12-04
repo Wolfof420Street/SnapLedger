@@ -21,9 +21,12 @@
  */
 package com.wolf.snapledger.feature.sync
 
+import com.wolf.snapledger.data.sync.DiscoveredLanHub
+import com.wolf.snapledger.data.sync.LanHubDiscovery
 import com.wolf.snapledger.data.sync.LanHubGateway
 import com.wolf.snapledger.data.sync.LanHubState
 import com.wolf.snapledger.data.sync.SyncCoordinator
+import com.wolf.snapledger.data.sync.UnsupportedLanHubGateway
 import com.wolf.snapledger.domain.model.PairingPayload
 import com.wolf.snapledger.domain.sync.HealthResponse
 import com.wolf.snapledger.domain.sync.PairingCode
@@ -41,6 +44,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -166,6 +170,30 @@ class SyncViewModelTest {
             flow.value = null
             return Result.success(Unit)
         }
+    }
+
+    @Test
+    fun when_selecting_discovered_hub_then_populates_host_port_name_without_touching_token() {
+        val discovered = DiscoveredLanHub("Studio Mac", "192.168.1.99", 8765, 1_000L)
+        val coordinator =
+            SyncCoordinator(FakePairingStore(), FakeSyncClient(), UnsupportedLanHubGateway(), fakeClock, testDispatcher)
+        val vm =
+            SyncViewModel(
+                lanHubGateway = UnsupportedLanHubGateway(),
+                syncCoordinator = coordinator,
+                pairingConfigStore = FakePairingStore(),
+                syncClient = FakeSyncClient(),
+                idGenerator = IdGenerator { "s1" },
+                clock = fakeClock,
+                lanHubDiscovery = LanHubDiscovery { flowOf(listOf(discovered)) },
+            )
+
+        assertEquals(listOf(discovered), vm.uiState.value.discoveredHubs)
+        vm.onSelectDiscoveredHub(discovered)
+        assertEquals("192.168.1.99", vm.uiState.value.hostInput)
+        assertEquals("8765", vm.uiState.value.portInput)
+        assertEquals("Studio Mac", vm.uiState.value.desktopNameInput)
+        assertEquals("", vm.uiState.value.tokenInput)
     }
 
     private class FakeSyncClient : SyncClient {

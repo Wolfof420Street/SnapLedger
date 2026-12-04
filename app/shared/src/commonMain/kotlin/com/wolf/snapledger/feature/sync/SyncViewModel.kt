@@ -24,6 +24,8 @@ package com.wolf.snapledger.feature.sync
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wolf.snapledger.data.sync.CoordinatorState
+import com.wolf.snapledger.data.sync.DiscoveredLanHub
+import com.wolf.snapledger.data.sync.LanHubDiscovery
 import com.wolf.snapledger.data.sync.LanHubGateway
 import com.wolf.snapledger.data.sync.LanHubState
 import com.wolf.snapledger.data.sync.SyncCoordinator
@@ -34,6 +36,7 @@ import com.wolf.snapledger.domain.util.IdGenerator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
@@ -48,6 +51,7 @@ class SyncViewModel(
     private val syncClient: SyncClient,
     private val idGenerator: IdGenerator,
     private val clock: Clock,
+    private val lanHubDiscovery: LanHubDiscovery = LanHubDiscovery { emptyFlow() },
 ) : ViewModel() {
     private val _uiState =
         MutableStateFlow(
@@ -96,6 +100,11 @@ class SyncViewModel(
                         state.copy(savedPayload = payload)
                     }
                 }
+            }
+        }
+        viewModelScope.launch {
+            lanHubDiscovery.discoverHubs().collect { hubs ->
+                _uiState.update { it.copy(discoveredHubs = hubs) }
             }
         }
     }
@@ -155,6 +164,18 @@ class SyncViewModel(
     /** Updates the desktop host display name field. */
     fun onDesktopNameChange(name: String) {
         _uiState.update { it.copy(desktopNameInput = name, error = null) }
+    }
+
+    /** Populates host, port, and name from a discovered LAN hub while keeping token manual. */
+    fun onSelectDiscoveredHub(hub: DiscoveredLanHub) {
+        _uiState.update {
+            it.copy(
+                hostInput = hub.hostIp,
+                portInput = hub.port.toString(),
+                desktopNameInput = hub.desktopName,
+                error = null,
+            )
+        }
     }
 
     /** Tests connectivity and protocol compatibility with the entered host details. */

@@ -39,6 +39,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.wolf.snapledger.data.sync.DiscoveredLanHub
 import com.wolf.snapledger.designsystem.component.SnapButton
 import com.wolf.snapledger.designsystem.component.SnapButtonVariant
 import com.wolf.snapledger.designsystem.component.SnapCard
@@ -89,6 +90,7 @@ fun SyncScreen(
     onSaveAndSync: () -> Unit,
     onClearPairing: () -> Unit,
     modifier: Modifier = Modifier,
+    onSelectDiscoveredHub: (DiscoveredLanHub) -> Unit = {},
 ) {
     Column(
         modifier =
@@ -120,6 +122,7 @@ fun SyncScreen(
             onTestConnection = onTestConnection,
             onSaveAndSync = onSaveAndSync,
             onClearPairing = onClearPairing,
+            onSelectDiscoveredHub = onSelectDiscoveredHub,
         )
     }
 }
@@ -136,12 +139,18 @@ private fun SpokePairingCard(
     onTestConnection: () -> Unit,
     onSaveAndSync: () -> Unit,
     onClearPairing: () -> Unit,
+    onSelectDiscoveredHub: (DiscoveredLanHub) -> Unit,
 ) {
     SnapCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(SnapTheme.spacing.sm)) {
             Text(
                 text = stringResource(Res.string.sync_spoke_title),
                 style = MaterialTheme.typography.titleLarge,
+            )
+
+            NearbyHubsSection(
+                discoveredHubs = uiState.discoveredHubs,
+                onSelectDiscoveredHub = onSelectDiscoveredHub,
             )
 
             SnapTextField(

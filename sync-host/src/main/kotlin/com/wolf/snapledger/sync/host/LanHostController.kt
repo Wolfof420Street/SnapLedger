@@ -22,7 +22,9 @@
 package com.wolf.snapledger.sync.host
 
 import com.wolf.snapledger.domain.model.PairingPayload
+import com.wolf.snapledger.domain.repository.InMemoryReceiptImageStore
 import com.wolf.snapledger.domain.repository.LedgerRepository
+import com.wolf.snapledger.domain.repository.ReceiptImageStore
 import com.wolf.snapledger.domain.sync.SyncEvent
 import com.wolf.snapledger.domain.sync.SyncEventType
 import io.ktor.server.cio.CIO
@@ -67,6 +69,8 @@ class LanHostController(
     private val addressResolver: LanAddressResolver = DefaultLanAddressResolver(),
     private val tokenGenerator: PairingTokenGenerator = PairingTokenGenerator(),
     private val clock: Clock = Clock.System,
+    private val receiptImageStore: ReceiptImageStore = InMemoryReceiptImageStore(),
+    private val beaconBroadcaster: LanBeaconBroadcaster = LanBeaconBroadcaster(),
 ) {
     private val _state = MutableStateFlow<LanServerState>(LanServerState.Stopped)
     private val eventBus =
@@ -99,6 +103,7 @@ class LanHostController(
                         desktopName = desktopName,
                         eventBus = eventBus,
                         clock = clock,
+                        receiptImageStore = receiptImageStore,
                     )
                 }
             engine.start(wait = false)
@@ -120,6 +125,7 @@ class LanHostController(
                         desktopName = desktopName,
                     ),
                 )
+            beaconBroadcaster.start(desktopName = desktopName, port = resolvedPort)
         } catch (throwable: Throwable) {
             server = null
             _state.value = LanServerState.Failed(throwable.message ?: "Failed to start LAN server")
@@ -130,6 +136,7 @@ class LanHostController(
      * Stops the embedded LAN sync server and transitions [state] to [LanServerState.Stopped].
      */
     fun stop() {
+        beaconBroadcaster.stop()
         server?.stop(gracePeriodMillis = STOP_GRACE_MS, timeoutMillis = STOP_TIMEOUT_MS)
         server = null
         _state.value = LanServerState.Stopped
