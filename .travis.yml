@@ -5,7 +5,9 @@ jdk:
 
 branches:
   only:
+    - main
     - master
+    - /^v\d+\.\d+\.\d+.*$/
 
 env:
   global:
@@ -28,3 +30,19 @@ install:
 
 script:
   - ./scripts/ci/verify.sh
+
+before_deploy:
+  - ./gradlew --no-daemon --console=plain :app:desktopApp:packageUberJarForCurrentOS
+
+deploy:
+  provider: releases
+  edge: true
+  token: $GITHUB_TOKEN
+  file_glob: true
+  file:
+    - app/androidApp/build/outputs/apk/debug/androidApp-debug.apk
+    - app/desktopApp/build/compose/jars/*.jar
+  skip_cleanup: true
+  draft: true
+  on:
+    tags: true
